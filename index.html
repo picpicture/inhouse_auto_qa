@@ -1,0 +1,3518 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QA Task Management</title>
+    <style>
+      :root {
+        --brand: #ee4d2d;
+        --brand-hover: #d64224;
+        --link: #2673dd;
+        --success: #52c41a;
+        --disabled-dot: #bfbfbf;
+        --text: rgba(0, 0, 0, 0.85);
+        --text-strong: #0f2a4f;
+        --muted: #666;
+        --placeholder: rgba(0, 0, 0, 0.25);
+        --border: #e5e5e5;
+        --border-soft: #f0f0f0;
+        --header: #fafafa;
+        --page-bg: #eeeff2;
+        --panel: #fff;
+        --side-bg: #f7f8fa;
+        --active: #f0f1f5;
+        --shadow-soft: 0 0 1px rgba(10, 31, 68, 0.08), 0 1px 1px rgba(10, 31, 68, 0.08);
+        --shadow-sticky: -8px 0 12px -12px rgba(0, 0, 0, 0.45);
+        --radius: 6px;
+        font-family: Roboto, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        color: var(--text);
+        background: var(--page-bg);
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .app {
+        width: 100vw;
+        height: 100vh;
+        display: grid;
+        grid-template-rows: 48px 1fr;
+        overflow: hidden;
+        background: var(--page-bg);
+      }
+
+      .top-bar {
+        position: relative;
+        z-index: 30;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px 0 9px;
+        background: var(--panel);
+        box-shadow: var(--shadow-soft);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        width: 122.727px;
+        height: 30px;
+        min-width: 0;
+        color: var(--brand);
+        font-size: 14px;
+        line-height: 1;
+        font-weight: 500;
+      }
+
+      .brand-mark {
+        width: 18px;
+        height: 18px;
+        display: inline-grid;
+        place-items: center;
+        position: relative;
+        border-radius: 2px 2px 3px 3px;
+        color: #fff;
+        background: var(--brand);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .brand-mark::before {
+        content: "";
+        position: absolute;
+        top: -4px;
+        left: 4px;
+        width: 10px;
+        height: 7px;
+        border: 2px solid var(--brand);
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+      }
+
+      .global-search {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        width: 480px;
+        height: 32px;
+        display: grid;
+        grid-template-columns: 58px 1fr 56px;
+        align-items: center;
+        transform: translateX(-50%);
+        border: 1px solid #d8dde4;
+        border-radius: 2px;
+        background: #fff;
+      }
+
+      .search-scope {
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        color: #445571;
+        font-size: 12px;
+        border-right: 1px solid #e6e9ef;
+      }
+
+      .top-search-input {
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        padding: 0 12px;
+        color: #445571;
+        font-size: 12px;
+      }
+
+      .top-search-input::placeholder {
+        color: #a6aebc;
+      }
+
+      .top-search-button {
+        height: 30px;
+        border: 0;
+        border-left: 1px solid #e6e9ef;
+        background: #fafbfc;
+        color: #445571;
+        font-size: 13px;
+      }
+
+      .top-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 16px;
+        color: #445571;
+        font-size: 14px;
+      }
+
+      .top-icon {
+        width: 24px;
+        height: 24px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        background: transparent;
+        color: #445571;
+        font-size: 0;
+        line-height: 1;
+      }
+
+      .top-icon-symbol {
+        width: 16px;
+        height: 16px;
+        position: relative;
+        display: block;
+        color: #445571;
+      }
+
+      .top-icon-symbol.plus::before,
+      .top-icon-symbol.plus::after {
+        content: "";
+        position: absolute;
+        background: currentColor;
+        border-radius: 2px;
+      }
+
+      .top-icon-symbol.plus::before {
+        left: 7px;
+        top: 3px;
+        width: 2px;
+        height: 10px;
+      }
+
+      .top-icon-symbol.plus::after {
+        left: 3px;
+        top: 7px;
+        width: 10px;
+        height: 2px;
+      }
+
+      .top-icon-symbol.bell {
+        border: 2px solid currentColor;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        border-bottom: 0;
+      }
+
+      .top-icon-symbol.bell::after {
+        content: "";
+        position: absolute;
+        left: 4px;
+        bottom: -4px;
+        width: 6px;
+        height: 2px;
+        background: currentColor;
+        border-radius: 2px;
+      }
+
+      .top-icon-symbol.call {
+        border-left: 3px solid currentColor;
+        border-bottom: 3px solid currentColor;
+        border-radius: 0 0 0 10px;
+        transform: rotate(-35deg);
+      }
+
+      .online {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+      }
+
+      .online-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #1fba5a;
+      }
+
+      .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: var(--brand);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .workspace {
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 62px 220px minmax(0, 1fr);
+        grid-template-rows: 34px minmax(0, 1fr);
+        overflow: hidden;
+      }
+
+      .rail {
+        grid-row: 1 / 3;
+        background: var(--panel);
+        box-shadow: var(--shadow-soft);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 0;
+        gap: 0;
+        z-index: 20;
+      }
+
+      .rail-button {
+        width: 62px;
+        height: 48px;
+        border: 0;
+        background: transparent;
+        color: #445571;
+        display: grid;
+        place-items: center;
+      }
+
+      .rail-button:hover {
+        background: #fafbfc;
+      }
+
+      .rail-button.active {
+        color: var(--brand);
+      }
+
+      .rail-icon {
+        width: 24px;
+        height: 24px;
+        position: relative;
+        display: block;
+        color: inherit;
+      }
+
+      .rail-icon::before,
+      .rail-icon::after {
+        content: "";
+        position: absolute;
+        box-sizing: border-box;
+      }
+
+      .icon-list::before {
+        inset: 5px 6px;
+        border: 2px solid currentColor;
+        border-radius: 2px;
+      }
+
+      .icon-list::after {
+        left: 9px;
+        top: 10px;
+        width: 6px;
+        height: 2px;
+        background: currentColor;
+        box-shadow: 0 4px 0 currentColor;
+      }
+
+      .icon-chart::before {
+        left: 5px;
+        bottom: 5px;
+        width: 3px;
+        height: 7px;
+        background: currentColor;
+        box-shadow: 6px -4px 0 currentColor, 12px -8px 0 currentColor;
+      }
+
+      .icon-tag::before {
+        inset: 5px 5px 7px 5px;
+        border: 2px solid currentColor;
+        border-radius: 2px 7px 7px 2px;
+        transform: rotate(-12deg);
+      }
+
+      .icon-tag::after {
+        top: 8px;
+        right: 8px;
+        width: 4px;
+        height: 4px;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+      }
+
+      .icon-qa {
+        width: 22px;
+        height: 22px;
+        display: grid;
+        place-items: center;
+        border-radius: 2px;
+        background: var(--brand);
+        color: #fff;
+        font-size: 9px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .icon-qa::before {
+        content: "QA";
+        position: static;
+      }
+
+      .icon-search::before {
+        left: 5px;
+        top: 5px;
+        width: 11px;
+        height: 11px;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+      }
+
+      .icon-search::after {
+        right: 5px;
+        bottom: 5px;
+        width: 8px;
+        height: 2px;
+        background: currentColor;
+        transform: rotate(45deg);
+        transform-origin: right center;
+      }
+
+      .icon-equalizer::before {
+        left: 6px;
+        top: 5px;
+        width: 2px;
+        height: 14px;
+        background: currentColor;
+        box-shadow: 6px 0 0 currentColor, 12px 0 0 currentColor;
+      }
+
+      .icon-equalizer::after {
+        left: 4px;
+        top: 8px;
+        width: 6px;
+        height: 2px;
+        background: currentColor;
+        box-shadow: 6px 6px 0 currentColor, 12px -2px 0 currentColor;
+      }
+
+      .icon-help::before {
+        inset: 4px;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+      }
+
+      .icon-help::after {
+        content: "?";
+        left: 9px;
+        top: 4px;
+        color: currentColor;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .icon-table::before {
+        inset: 5px;
+        border: 2px solid currentColor;
+        border-radius: 2px;
+      }
+
+      .icon-table::after {
+        left: 6px;
+        right: 6px;
+        top: 11px;
+        height: 2px;
+        background: currentColor;
+        box-shadow: 0 5px 0 currentColor;
+      }
+
+      .icon-settings::before {
+        inset: 5px;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+      }
+
+      .icon-settings::after {
+        left: 10px;
+        top: 2px;
+        width: 4px;
+        height: 20px;
+        background: currentColor;
+        box-shadow: 0 0 0 0 currentColor;
+        transform: rotate(45deg);
+      }
+
+      .tabs {
+        grid-column: 2 / 4;
+        height: 34px;
+        display: flex;
+        align-items: stretch;
+        min-width: 0;
+        overflow: hidden;
+        background: var(--panel);
+        border-bottom: 1px solid #e8ebf0;
+      }
+
+      .tab {
+        width: 172px;
+        min-width: 0;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px;
+        border-right: 1px solid #e8ebf0;
+        color: #102447;
+        font-size: 12px;
+        background: #fff;
+      }
+
+      .tab-label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .tab-doc {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 14px;
+        border-radius: 2px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: #445571;
+        font-size: 8px;
+        font-weight: 700;
+      }
+
+      .tab-close {
+        margin-left: auto;
+        width: 16px;
+        height: 16px;
+        border: 0;
+        background: transparent;
+        color: #22324f;
+        line-height: 1;
+        font-size: 14px;
+      }
+
+      .more-tab {
+        width: 92px;
+        flex: 0 0 92px;
+      }
+
+      .side-nav {
+        min-height: 0;
+        position: relative;
+        overflow: hidden;
+        background: var(--side-bg);
+        border-right: 1px solid #e6e9ef;
+        padding-top: 14px;
+      }
+
+      .side-section {
+        margin-bottom: 16px;
+      }
+
+      .side-heading {
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px 0 18px;
+        color: #6a7486;
+        font-size: 12px;
+        line-height: 20px;
+      }
+
+      .side-heading::after {
+        content: "⌃";
+        color: #9aa3b2;
+        font-size: 12px;
+      }
+
+      .side-item {
+        min-height: 36px;
+        display: flex;
+        align-items: center;
+        padding: 6px 16px 6px 42px;
+        color: #1c2e4a;
+        font-size: 12px;
+        line-height: 18px;
+        border: 0;
+        background: transparent;
+        width: 100%;
+        text-align: left;
+      }
+
+      .side-item.active {
+        background: #eeeff2;
+        color: #172842;
+        font-weight: 700;
+      }
+
+      .side-item.rule {
+        color: #172842;
+        font-weight: 700;
+      }
+
+      .side-collapse {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        border: 0;
+        background: transparent;
+        color: #8d98aa;
+        font-size: 18px;
+      }
+
+      .page {
+        min-width: 0;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: 24px 24px 0;
+      }
+
+      .page.rule-edit-mode {
+        overflow: hidden;
+        padding: 8px 8px 0;
+      }
+
+      .panel {
+        min-width: 0;
+        min-height: 100%;
+        background: var(--panel);
+        padding: 24px;
+      }
+
+      .page.rule-edit-mode .panel {
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        background: transparent;
+      }
+
+      .page-title {
+        margin: 0 0 16px;
+        color: #102447;
+        font-size: 18px;
+        line-height: 26px;
+        font-weight: 700;
+      }
+
+      .content-tabs {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        margin: 0 0 20px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .content-tab {
+        position: relative;
+        height: 40px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #666;
+        font-size: 14px;
+        line-height: 22px;
+      }
+
+      .content-tab.active {
+        color: var(--brand);
+        font-weight: 500;
+      }
+
+      .content-tab.active::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: -1px;
+        left: 0;
+        height: 2px;
+        background: var(--brand);
+      }
+
+      .toolbar {
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 16px;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+
+      .toolbar[hidden] {
+        display: none;
+      }
+
+      .field-control {
+        position: relative;
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 380px;
+        height: 32px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        overflow: hidden;
+        border: 1px solid #d9d9d9;
+        border-radius: 6px;
+        background: #fff;
+        transition: border .2s ease-in-out;
+      }
+
+      .field-control:hover,
+      .field-control:focus-within,
+      .field-control.select-open {
+        border-color: #bfbfbf;
+      }
+
+      .field-control.select-open {
+        z-index: 45;
+        overflow: visible;
+      }
+
+      .field-label {
+        height: 30px;
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        padding: 0 8px 0 12px;
+        color: var(--muted);
+        background: #fff;
+        font-size: 14px;
+        line-height: 20px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .input-basic {
+        width: 100%;
+        min-width: 0;
+        height: 30px;
+        border: 0;
+        outline: 0;
+        padding: 0 12px 0 0;
+        color: var(--text);
+        background: #fff;
+        font-size: 14px;
+        line-height: 22px;
+      }
+
+      .input-basic::placeholder {
+        color: var(--placeholder);
+      }
+
+      .select-trigger {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 12px 0 0;
+        border: 0;
+        outline: 0;
+        background: #fff;
+        color: #333;
+        font-size: 14px;
+        line-height: 22px;
+        text-align: left;
+        cursor: pointer;
+        user-select: none;
+        overflow: hidden;
+      }
+
+      .select-trigger.placeholder {
+        color: var(--placeholder);
+      }
+
+      .select-value {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .select-arrow {
+        position: relative;
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+        color: #999;
+        font-size: 0;
+        line-height: 16px;
+        transition: transform .15s linear;
+      }
+
+      .select-arrow::before {
+        content: "";
+        position: absolute;
+        top: 4px;
+        left: 5px;
+        width: 6px;
+        height: 6px;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        transform: rotate(45deg);
+      }
+
+      .select-open .select-arrow {
+        color: #626262;
+        transform: rotate(180deg);
+      }
+
+      .select-popover {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 4px);
+        z-index: 40;
+        display: none;
+        max-height: 220px;
+        overflow-y: auto;
+        padding: 8px 0;
+        border: 1px solid #d9d9d9;
+        border-radius: 6px;
+        background: #fff;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, .12);
+      }
+
+      .select-open .select-popover {
+        display: block;
+      }
+
+      .select-option {
+        position: relative;
+        width: 100%;
+        min-height: 32px;
+        display: block;
+        padding: 8px 30px 8px 12px;
+        border: 0;
+        background: #fff;
+        color: #333;
+        cursor: pointer;
+        font-size: 14px;
+        line-height: 16px;
+        text-align: left;
+        word-break: break-word;
+        user-select: none;
+      }
+
+      .select-option:hover {
+        background-color: rgba(0, 0, 0, .04);
+      }
+
+      .select-option.selected {
+        color: var(--brand);
+        font-weight: 500;
+      }
+
+      .select-option.selected::after {
+        content: "✓";
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        color: var(--brand);
+        transform: translateY(-50%);
+        font-size: 14px;
+      }
+
+      .toolbar-actions {
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .button {
+        position: relative;
+        height: 32px;
+        min-width: 72px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 0 16px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: #fff;
+        color: #333;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 22px;
+        text-decoration: none;
+        white-space: nowrap;
+        vertical-align: middle;
+        outline: none;
+        box-sizing: border-box;
+        transition: all .2s ease-in-out;
+        appearance: none;
+        user-select: none;
+      }
+
+      .button::before {
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        content: "";
+        pointer-events: none;
+        transition: all .2s ease-in-out;
+      }
+
+      .button:hover::before,
+      .button:focus::before {
+        background-color: rgba(0, 0, 0, .04);
+      }
+
+      .button:active::before {
+        background-color: rgba(0, 0, 0, .08);
+      }
+
+      .button span {
+        position: relative;
+        z-index: 1;
+      }
+
+      .button.primary {
+        color: #fff;
+        border-color: var(--brand);
+        background: var(--brand);
+      }
+
+      .button.disabled {
+        cursor: not-allowed;
+        opacity: .5;
+      }
+
+      .button.disabled::before,
+      .button.disabled:hover::before {
+        display: none;
+      }
+
+      .count-line {
+        margin: 0;
+        color: #445571;
+        font-size: 14px;
+        line-height: 22px;
+      }
+
+      .list-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 12px;
+      }
+
+      .table-card {
+        position: relative;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border: 1px solid var(--border-soft);
+        border-radius: 3px;
+        background: #fff;
+      }
+
+      table {
+        width: 100%;
+        min-width: 1420px;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      thead th {
+        height: 40px;
+        padding: 9px 16px;
+        color: #666;
+        background: var(--header);
+        border-bottom: 1px solid var(--border-soft);
+        font-size: 14px;
+        line-height: 22px;
+        font-weight: 400;
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      tbody td {
+        height: 56px;
+        padding: 8px 16px;
+        color: var(--text);
+        background: #fff;
+        border-bottom: 1px solid var(--border-soft);
+        font-size: 14px;
+        line-height: 20px;
+        vertical-align: middle;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .cell-wrap {
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        flex: 0 0 8px;
+        border-radius: 50%;
+        background: var(--success);
+      }
+
+      .dot.off {
+        background: var(--disabled-dot);
+      }
+
+      th.operation,
+      td.operation {
+        position: sticky;
+        right: 0;
+        z-index: 2;
+        width: 180px;
+        overflow: visible;
+        background: #fff;
+        box-shadow: var(--shadow-sticky);
+      }
+
+      th.operation::before,
+      td.operation::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: -1px;
+        left: -12px;
+        width: 12px;
+        pointer-events: none;
+        background: linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.08));
+      }
+
+      th.operation {
+        z-index: 3;
+        background: var(--header);
+      }
+
+      .ops {
+        display: flex;
+        align-items: center;
+        gap: 7.5px;
+        white-space: nowrap;
+      }
+
+      .link-btn {
+        position: relative;
+        height: auto;
+        min-width: unset;
+        padding: 0;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--link);
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 22px;
+        transition: color .3s;
+      }
+
+      .link-btn:hover {
+        color: #206ace;
+      }
+
+      .link-btn:focus {
+        color: #1e60bd;
+      }
+
+      .divider {
+        width: 1px;
+        height: 12px;
+        background: rgba(0, 0, 0, 0.06);
+      }
+
+      .more-wrap {
+        position: relative;
+      }
+
+      .more-menu {
+        display: none;
+        position: absolute;
+        top: 26px;
+        right: 0;
+        z-index: 10;
+        min-width: 152px;
+        padding: 8px 0;
+        border: 0;
+        border-radius: 4px;
+        background: #fff;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, .12);
+      }
+
+      .more-menu.open {
+        display: block;
+      }
+
+      .menu-item {
+        width: 100%;
+        min-height: 32px;
+        padding: 8px 12px;
+        border: 0;
+        background: #fff;
+        color: #333;
+        text-align: left;
+        font-size: 14px;
+        line-height: 16px;
+      }
+
+      .menu-item:hover {
+        background-color: rgba(0, 0, 0, .04);
+      }
+
+      .empty {
+        display: none;
+        height: 260px;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: #6f7a8d;
+        font-size: 14px;
+        gap: 6px;
+      }
+
+      .empty strong {
+        color: #172842;
+        font-size: 15px;
+      }
+
+      .loading {
+        display: none;
+      }
+
+      .pagination {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+        border: 1px solid var(--border-soft);
+        border-top: 0;
+        border-radius: 0 0 3px 3px;
+        background: #fff;
+      }
+
+      .pagination-basic,
+      .page-numbers {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .page-btn,
+      .page-number {
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: 6px;
+        background: #fff;
+        color: var(--text);
+        font-family: Inter, Roboto, Arial, sans-serif;
+        font-size: 14px;
+        line-height: 22px;
+        text-align: center;
+      }
+
+      .page-btn {
+        color: #9aa3b2;
+      }
+
+      .page-btn:disabled {
+        color: rgba(0, 0, 0, 0.25);
+        cursor: not-allowed;
+      }
+
+      .page-number:hover,
+      .page-btn:not(:disabled):hover {
+        background: #f5f5f5;
+      }
+
+      .page-number.active {
+        color: var(--brand);
+        border: 1px solid var(--brand);
+        background: #fff;
+      }
+
+      .page-size-select {
+        position: relative;
+        width: 108px;
+      }
+
+      .page-size-trigger {
+        height: 32px;
+        padding: 3px 32px 3px 12px;
+        border: 1px solid #d9d9d9;
+        border-radius: 6px;
+        background: #fff;
+        color: var(--text);
+        font-family: Inter, Roboto, Arial, sans-serif;
+        font-size: 14px;
+        line-height: 22px;
+      }
+
+      .page-size-trigger .select-arrow {
+        position: absolute;
+        top: 8px;
+        right: 12px;
+      }
+
+      .page-size-select .select-popover {
+        top: auto;
+        right: 0;
+        bottom: calc(100% + 4px);
+        left: auto;
+        width: 108px;
+      }
+
+      .list-view[hidden],
+      .rule-edit-view[hidden] {
+        display: none;
+      }
+
+      .rule-edit-view {
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        overflow: hidden;
+        background: #f0eef6;
+      }
+
+      .rule-edit-breadcrumb {
+        position: relative;
+        flex: 0 0 auto;
+        z-index: 100;
+        min-height: 54px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding: 16px 24px;
+        background: #fff;
+        color: #8c8c8c;
+        font-size: 20px;
+        line-height: 22px;
+        font-weight: 400;
+      }
+
+      .rule-edit-breadcrumb strong {
+        color: rgba(0, 0, 0, 0.85);
+        font-weight: 400;
+      }
+
+      .rule-edit-breadcrumb-button {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        line-height: inherit;
+        cursor: pointer;
+      }
+
+      .rule-edit-breadcrumb-button:hover {
+        color: #595959;
+      }
+
+      .rule-edit-grid {
+        position: relative;
+        z-index: 1;
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 220px;
+        align-items: stretch;
+        overflow-x: hidden;
+        overflow-y: hidden;
+      }
+
+      .rule-edit-left {
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        background: #f0eef6;
+      }
+
+      .rule-edit-main {
+        min-width: 0;
+        min-height: 0;
+        flex: 1 1 auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+        background: #f0eef6;
+      }
+
+      .rule-edit-section {
+        scroll-margin-top: 24px;
+        margin-bottom: 4px;
+        padding: 22px 28px 30px;
+        background: #fff;
+      }
+
+      .rule-edit-section:last-of-type {
+        margin-bottom: 0;
+      }
+
+      .rule-edit-title {
+        margin: 0 0 30px;
+        color: var(--text);
+        font-size: 20px;
+        line-height: 24px;
+        font-weight: 700;
+      }
+
+      .rule-edit-subtitle {
+        margin: 0 0 16px;
+        color: var(--text);
+        font-size: 14px !important;
+        line-height: 22px;
+        font-weight: 700 !important;
+      }
+
+      .rule-edit-subtitle.additional {
+        margin-top: 24px;
+      }
+
+      .rule-edit-row {
+        display: grid;
+        grid-template-columns: 210px minmax(0, 1fr);
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 30px;
+      }
+
+      .rule-edit-row.top {
+        align-items: start;
+      }
+
+      .rule-edit-row > * {
+        min-width: 0;
+      }
+
+      .rule-edit-label {
+        color: var(--text);
+        line-height: 20px;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .rule-edit-row.radio-align-top {
+        align-items: start;
+      }
+
+      .rule-edit-row.radio-align-top .rule-edit-label {
+        padding-top: 9px;
+      }
+
+      .rule-edit-required {
+        margin-right: 5px;
+        color: var(--brand);
+      }
+
+      .rule-edit-input {
+        width: 100%;
+        height: 38px;
+        padding: 0 13px;
+        border: 1px solid #d9d7df;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.96);
+        color: var(--text);
+        outline: none;
+      }
+
+      .rule-edit-input::placeholder {
+        color: #babcc5;
+      }
+
+      .rule-edit-count-input {
+        position: relative;
+      }
+
+      .rule-edit-count-input .rule-edit-input {
+        padding-right: 84px;
+      }
+
+      .rule-edit-counter {
+        position: absolute;
+        top: 8px;
+        right: 14px;
+        color: #858894;
+      }
+
+      .rule-edit-radio-line {
+        min-height: 38px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 28px;
+      }
+
+      .rule-edit-radio {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        white-space: nowrap;
+      }
+
+      .rule-edit-radio input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--brand);
+      }
+
+      .rule-edit-radio input:disabled {
+        accent-color: #bfbfbf;
+        cursor: not-allowed;
+        filter: grayscale(1);
+        opacity: 0.62;
+      }
+
+      .rule-edit-hint {
+        width: 18px;
+        height: 18px;
+        border: 1px solid #9fa2ac;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #858894;
+        font-size: 12px;
+      }
+
+      .rule-edit-condition-builder {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px 48px 16px 36px;
+        border-radius: 4px;
+        background: #fafafa;
+      }
+
+      .rule-edit-condition-head,
+      .rule-edit-condition-line {
+        display: grid;
+        grid-template-columns: minmax(180px, 1fr) 120px minmax(220px, 1fr);
+        gap: 12px;
+        align-items: center;
+      }
+
+      .rule-edit-condition-head {
+        color: rgba(0, 0, 0, 0.45);
+        font-size: 14px;
+        line-height: 18px;
+      }
+
+      .rule-edit-condition-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .rule-edit-condition-line {
+        position: relative;
+        min-height: 32px;
+      }
+
+      .rule-edit-condition-index {
+        position: absolute;
+        top: 8px;
+        left: -24px;
+        width: 16px;
+        color: rgba(0, 0, 0, 0.45);
+        font-size: 14px;
+        line-height: 16px;
+        text-align: right;
+      }
+
+      .rule-edit-condition-control {
+        min-width: 0;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 12px;
+        border: 1px solid #d9d9d9;
+        border-radius: 2px;
+        background: #fff;
+        color: rgba(0, 0, 0, 0.85);
+        font-size: 14px;
+        line-height: 22px;
+        white-space: nowrap;
+      }
+
+      .rule-edit-condition-builder.readonly .rule-edit-condition-control {
+        border-color: #e5e5e5;
+        background: #f5f5f5;
+        color: rgba(0, 0, 0, 0.45);
+        cursor: not-allowed;
+      }
+
+      .rule-edit-condition-builder.readonly .rule-edit-caret {
+        color: rgba(0, 0, 0, 0.25);
+      }
+
+      .rule-edit-condition-control > span:first-child {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .rule-edit-select-wrap,
+      .rule-edit-input-wrap {
+        padding: 0;
+        position: relative;
+      }
+
+      .rule-edit-condition-input {
+        width: 100%;
+        height: 30px;
+        padding: 0 32px 0 12px;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: rgba(0, 0, 0, 0.85);
+        font-size: 14px;
+        line-height: 22px;
+      }
+
+      .rule-edit-condition-input::placeholder {
+        color: rgba(0, 0, 0, 0.25);
+      }
+
+      .rule-edit-select-trigger {
+        width: 100%;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 12px;
+        border: 0;
+        background: transparent;
+        color: #333;
+        font-size: 14px;
+        line-height: 18px;
+        text-align: left;
+      }
+
+      .rule-edit-select-value {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .rule-edit-caret {
+        flex: 0 0 auto;
+        color: #bfbfbf;
+      }
+
+      .rule-edit-select-menu {
+        position: absolute;
+        z-index: 80;
+        top: calc(100% + 4px);
+        left: 0;
+        display: none;
+        width: max(140px, 100%);
+        padding: 8px 0;
+        border-radius: 4px;
+        background: #fff;
+        box-shadow: 0 0 16px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.04);
+      }
+
+      .rule-edit-select-wrap.open {
+        z-index: 85;
+      }
+
+      .rule-edit-select-wrap.open .rule-edit-select-menu {
+        display: block;
+      }
+
+      .rule-edit-select-option {
+        width: 100%;
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        padding: 7px 12px;
+        border: 0;
+        background: #fff;
+        color: #333;
+        font-size: 14px;
+        line-height: 18px;
+        text-align: left;
+      }
+
+      .rule-edit-select-option:hover {
+        background: #f5f5f5;
+      }
+
+      .rule-edit-delete {
+        position: absolute;
+        top: 7px;
+        right: -32px;
+        width: 18px;
+        height: 18px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: rgba(0, 0, 0, 0.45);
+        font-size: 16px;
+        line-height: 18px;
+      }
+
+      .rule-edit-add {
+        width: 100%;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0;
+        border: 1px dashed #d9d9d9;
+        border-radius: 2px;
+        background: #fff;
+        color: #333;
+        font-size: 14px;
+        line-height: 22px;
+      }
+
+      .rule-edit-add:hover {
+        border-color: #bfbfbf;
+        background: #fafafa;
+      }
+
+      .rule-edit-add:disabled {
+        color: #bfbfbf;
+        border-color: #e5e5e5;
+        background: #fafafa;
+        cursor: not-allowed;
+      }
+
+      .rule-edit-logic-stack {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .rule-edit-custom-logic {
+        position: relative;
+        width: 100%;
+        padding: 12px;
+        border-radius: 4px;
+        background: #fafafa;
+      }
+
+      .rule-edit-custom-logic.hidden {
+        display: none;
+      }
+
+      .rule-edit-logic-input {
+        width: 100%;
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid #d9d9d9;
+        border-radius: 2px;
+        background: #fff;
+        color: rgba(0, 0, 0, 0.85);
+        font-size: 14px;
+        line-height: 22px;
+        outline: 0;
+      }
+
+      .rule-edit-info-note {
+        max-width: 100%;
+        min-height: 42px;
+        margin-bottom: 8px;
+        padding: 10px 12px;
+        border: 1px solid #ffd2c6;
+        border-radius: 4px;
+        background: #fff7f4;
+        color: #7c3421;
+        line-height: 20px;
+        overflow-wrap: anywhere;
+      }
+
+      .rule-edit-agent-card {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        background: rgba(251, 249, 252, 0.86);
+        padding: 18px 18px 22px;
+      }
+
+      .rule-edit-agent-head {
+        min-height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .rule-edit-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .rule-edit-data-table {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        border: 1px solid #e2e0e7;
+        background: rgba(255, 255, 255, 0.82);
+      }
+
+      .rule-edit-data-table + .rule-edit-data-table {
+        margin-top: 16px;
+      }
+
+      .rule-edit-data-table th {
+        height: 47px;
+        padding: 0 10px;
+        background: rgba(249, 247, 251, 0.9);
+        border-right: 1px solid #ebe9ef;
+        border-bottom: 1px solid #e2e0e7;
+        color: var(--text);
+        text-align: left;
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .rule-edit-data-table td {
+        height: 44px;
+        padding: 0 10px;
+        border-right: 1px solid #ebe9ef;
+        border-bottom: 1px solid #e2e0e7;
+        color: var(--text);
+        text-align: left;
+        vertical-align: middle;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .rule-edit-data-table .rule-edit-empty-cell {
+        height: 90px;
+        color: #8d8f99;
+        text-align: center;
+      }
+
+      .rule-edit-muted {
+        color: #8d8f99;
+      }
+
+      .rule-edit-agent-name {
+        max-width: 100%;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .rule-edit-agent-name input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        cursor: not-allowed;
+      }
+
+      .rule-edit-number-field {
+        display: flex;
+        margin-top: 18px;
+      }
+
+      .rule-edit-stacked-control {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .rule-edit-stacked-control .rule-edit-number-field {
+        margin-top: 8px;
+      }
+
+      .rule-edit-stacked-control .rule-edit-custom-logic {
+        margin-top: 0;
+      }
+
+      .rule-edit-number-field input {
+        width: 215px;
+        height: 38px;
+        padding: 0 12px;
+        border: 1px solid #d9d7df;
+        border-radius: 4px 0 0 4px;
+        background: #fafafa;
+        color: #666;
+        cursor: not-allowed;
+      }
+
+      .rule-edit-suffix {
+        min-width: 122px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 13px;
+        border: 1px solid #d9d7df;
+        border-left: 0;
+        border-radius: 0 4px 4px 0;
+        background: #fbfafc;
+      }
+
+      .rule-edit-anchor {
+        position: relative;
+        z-index: 2;
+        min-height: 0;
+        height: 100%;
+        padding: 31px 0 0 25px;
+        border-left: 4px solid #efedf5;
+        background: #fff;
+      }
+
+      .rule-edit-anchor a {
+        display: block;
+        height: 36px;
+        padding-left: 21px;
+        border-left: 2px solid transparent;
+        color: var(--text);
+        line-height: 36px;
+        text-decoration: none;
+      }
+
+      .rule-edit-anchor a.active {
+        color: var(--brand);
+        border-left-color: var(--brand);
+      }
+
+      .rule-edit-footer {
+        flex: 0 0 auto;
+        z-index: 45;
+        height: 62px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 11px;
+        padding: 0 28px;
+        background: #fff;
+        border-top: 0;
+      }
+
+      @media (max-width: 1280px) {
+        .rule-edit-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .rule-edit-anchor {
+          display: none;
+        }
+
+        .rule-edit-main {
+          border-right: 0;
+        }
+
+        .rule-edit-row {
+          grid-template-columns: 160px minmax(0, 1fr);
+        }
+
+        .rule-edit-footer {
+          padding: 0 24px;
+        }
+      }
+
+      .drawer-mask,
+      .dialog-mask {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: none;
+      }
+
+      .drawer-mask.open,
+      .dialog-mask.open {
+        display: block;
+      }
+
+      .drawer-mask,
+      .dialog-mask {
+        background: rgba(0, 0, 0, 0.35);
+      }
+
+      .dialog-mask {
+        background: rgba(0, 0, 0, 0.5);
+      }
+
+      .drawer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 520px;
+        height: 100%;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        background: #fff;
+        box-shadow: -6px 0 18px rgba(0, 0, 0, 0.12);
+      }
+
+      .drawer-head,
+      .dialog-head {
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .drawer-head h2,
+      .dialog-head h2 {
+        margin: 0;
+        color: var(--text);
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+      }
+
+      .close-btn {
+        width: 28px;
+        height: 28px;
+        border: 0;
+        background: transparent;
+        color: #666;
+        font-size: 20px;
+        line-height: 1;
+      }
+
+      .drawer-body {
+        overflow: auto;
+        padding: 24px;
+      }
+
+      .form-field {
+        margin-bottom: 18px;
+      }
+
+      .form-field label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text);
+        font-size: 14px;
+        line-height: 22px;
+        font-weight: 500;
+      }
+
+      .form-hint {
+        margin-top: 6px;
+        color: #8c8c8c;
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .control {
+        width: 100%;
+        min-height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: #fff;
+        color: var(--text);
+        padding: 4px 11px;
+        outline: 0;
+        font-size: 14px;
+        line-height: 22px;
+        transition: border .2s ease-in-out;
+      }
+
+      .control:hover,
+      .control:focus {
+        border-color: #b7b7b7;
+      }
+
+      textarea.control {
+        min-height: 92px;
+        resize: vertical;
+      }
+
+      .drawer-foot,
+      .dialog-foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 12px 24px;
+        border-top: 1px solid var(--border-soft);
+        background: #fff;
+      }
+
+      .dialog {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 412px;
+        transform: translate(-50%, -50%);
+        border-radius: 8px;
+        background: #fff;
+        overflow: hidden;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .dialog .dialog-head {
+        height: auto;
+        align-items: center;
+        padding: 16px 24px 8px;
+        border-bottom: 0;
+      }
+
+      .dialog .dialog-head h2 {
+        color: rgba(0, 0, 0, 0.88);
+        font-family: Inter, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 24px;
+      }
+
+      .dialog .close-btn {
+        width: 16px;
+        height: 16px;
+        color: rgba(0, 0, 0, 0.45);
+        font-size: 22px;
+        line-height: 14px;
+      }
+
+      .dialog-body {
+        padding: 0 24px 12px;
+        color: var(--text);
+        font-size: 14px;
+        line-height: 22px;
+      }
+
+      .confirm-summary {
+        width: 100%;
+        margin-bottom: 8px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        background: #fafafa;
+        color: rgba(0, 0, 0, 0.85);
+        line-height: 22px;
+      }
+
+      .confirm-summary p,
+      .confirm-copy p {
+        margin: 0;
+      }
+
+      .confirm-copy {
+        color: rgba(0, 0, 0, 0.85);
+        line-height: 22px;
+        white-space: normal;
+      }
+
+      .dialog .dialog-foot {
+        gap: 8px;
+        padding: 0 24px 24px;
+        border-top: 0;
+      }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 130px 1fr;
+        gap: 10px 14px;
+      }
+
+      .detail-grid dt {
+        color: #8c8c8c;
+      }
+
+      .detail-grid dd {
+        margin: 0;
+        color: var(--text);
+        overflow-wrap: anywhere;
+      }
+
+      .toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 80;
+        display: none;
+        min-width: 260px;
+        max-width: 420px;
+        padding: 10px 14px;
+        border-radius: var(--radius);
+        color: #fff;
+        background: #172842;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+        font-size: 14px;
+        line-height: 22px;
+      }
+
+      .toast.show {
+        display: block;
+      }
+
+      @media (max-width: 1180px) {
+        .top-bar {
+          grid-template-columns: 180px minmax(280px, 420px) 1fr;
+          gap: 16px;
+        }
+
+        .workspace {
+          grid-template-columns: 62px 200px minmax(0, 1fr);
+        }
+
+        .toolbar {
+          gap: 12px;
+        }
+
+        .toolbar-actions {
+          justify-self: end;
+        }
+      }
+    </style>
+  </head>
+  <body class="eds-default">
+    <div class="app">
+      <header class="top-bar">
+        <div class="brand"><span class="brand-mark">S</span><span>Shopee CS</span></div>
+        <div class="global-search">
+          <div class="search-scope">All <span>⌄</span></div>
+          <input class="top-search-input" type="search" placeholder="Search..." aria-label="Global search" />
+          <button class="top-search-button" type="button" aria-label="Search">⌕</button>
+        </div>
+        <div class="top-actions">
+          <button class="top-icon" type="button" aria-label="Create shortcut"><span class="top-icon-symbol plus"></span></button>
+          <button class="top-icon" type="button" aria-label="Notifications"><span class="top-icon-symbol bell"></span></button>
+          <button class="top-icon" type="button" aria-label="Call"><span class="top-icon-symbol call"></span></button>
+          <span class="online"><span class="online-dot"></span>Online <span>⌄</span></span>
+          <span class="avatar">QA</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <nav class="rail" aria-label="Primary modules">
+          <button class="rail-button" type="button" aria-label="Case list"><span class="rail-icon icon-list"></span></button>
+          <button class="rail-button" type="button" aria-label="Performance"><span class="rail-icon icon-chart"></span></button>
+          <button class="rail-button" type="button" aria-label="Tagging"><span class="rail-icon icon-tag"></span></button>
+          <button class="rail-button active" type="button" aria-label="QA"><span class="rail-icon icon-qa"></span></button>
+          <button class="rail-button" type="button" aria-label="Search"><span class="rail-icon icon-search"></span></button>
+          <button class="rail-button" type="button" aria-label="Analytics"><span class="rail-icon icon-chart"></span></button>
+          <button class="rail-button" type="button" aria-label="Calibration"><span class="rail-icon icon-equalizer"></span></button>
+          <button class="rail-button" type="button" aria-label="Help"><span class="rail-icon icon-help"></span></button>
+          <button class="rail-button" type="button" aria-label="Table"><span class="rail-icon icon-table"></span></button>
+          <button class="rail-button" type="button" aria-label="Settings"><span class="rail-icon icon-settings"></span></button>
+        </nav>
+
+        <section class="tabs" aria-label="Open pages">
+          <div class="tab"><span class="tab-doc">T</span><span class="tab-label">2143945...</span><button class="tab-close" type="button" aria-label="Close">×</button></div>
+          <div class="tab"><span class="tab-doc">T</span><span class="tab-label">21012257...</span><button class="tab-close" type="button" aria-label="Close">×</button></div>
+          <div class="tab"><span class="tab-doc">T</span><span class="tab-label">43223157...</span><button class="tab-close" type="button" aria-label="Close">×</button></div>
+          <div class="tab"><span class="tab-doc">QA</span><span class="tab-label">545272517161091312</span><button class="tab-close" type="button" aria-label="Close">×</button></div>
+          <div class="tab"><span class="tab-doc">T</span><span class="tab-label">...343860</span><button class="tab-close" type="button" aria-label="Close">×</button></div>
+          <div class="tab more-tab"><span class="tab-label">More (20)</span><button class="tab-close" type="button" aria-label="Close">×</button></div>
+        </section>
+
+        <aside class="side-nav" aria-label="QA navigation">
+          <section class="side-section">
+            <div class="side-heading">QA Score</div>
+            <button class="side-item" type="button">All QA Cases</button>
+            <button class="side-item" type="button">My QA Cases</button>
+          </section>
+          <section class="side-section">
+            <div class="side-heading">QA Tagging</div>
+            <button class="side-item" type="button">All Bad CSAT Taggings</button>
+            <button class="side-item" type="button">All SME Taggings</button>
+            <button class="side-item" type="button">My Taggings</button>
+          </section>
+          <section class="side-section">
+            <div class="side-heading">QA Task Management</div>
+            <button class="side-item active" type="button">QA Task</button>
+            <button class="side-item" type="button">Execution History</button>
+          </section>
+          <button class="side-collapse" type="button" aria-label="Collapse sidebar">≪</button>
+        </aside>
+
+        <section class="page">
+          <div class="panel">
+            <div class="list-view" id="listView">
+              <h1 class="page-title">QA Task Management</h1>
+
+              <div class="content-tabs" role="tablist" aria-label="QA Task views">
+                <button class="content-tab active" type="button" role="tab" aria-selected="true" data-view-tab="tasks">Manual QA Task</button>
+                <button class="content-tab" type="button" role="tab" aria-selected="false" data-view-tab="rules">Auto QA Task</button>
+              </div>
+
+            <form class="toolbar task-toolbar" id="taskFilters">
+              <label class="field-control" for="taskName">
+                <span class="field-label">Task Name</span>
+                <input id="taskName" class="input-basic" type="search" placeholder="Search" autocomplete="off" />
+              </label>
+
+              <div class="field-control select-field" data-select="task-execute">
+                <span class="field-label">Execution Type</span>
+                <button class="select-trigger placeholder" type="button" id="taskExecuteFilter" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="select-value">Select</span>
+                  <span class="select-arrow">⌄</span>
+                </button>
+                <div class="select-popover" role="listbox" aria-label="Execution type options">
+                  <button class="select-option selected" type="button" data-select-option data-select-name="task-execute" data-value="">Select</button>
+                  <button class="select-option" type="button" data-select-option data-select-name="task-execute" data-value="Automatic">Automatic</button>
+                  <button class="select-option" type="button" data-select-option data-select-name="task-execute" data-value="Manual">Manual</button>
+                </div>
+              </div>
+
+              <div class="field-control select-field" data-select="task-count">
+                <span class="field-label">Count in Performance</span>
+                <button class="select-trigger placeholder" type="button" id="taskCountFilter" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="select-value">Select</span>
+                  <span class="select-arrow">⌄</span>
+                </button>
+                <div class="select-popover" role="listbox" aria-label="Count in Performance options">
+                  <button class="select-option selected" type="button" data-select-option data-select-name="task-count" data-value="">Select</button>
+                  <button class="select-option" type="button" data-select-option data-select-name="task-count" data-value="Yes">Yes</button>
+                  <button class="select-option" type="button" data-select-option data-select-name="task-count" data-value="No">No</button>
+                </div>
+              </div>
+            </form>
+
+            <form class="toolbar rule-toolbar" id="ruleFilters" hidden>
+              <label class="field-control" for="ruleName">
+                <span class="field-label">Rule Name</span>
+                <input id="ruleName" class="input-basic" type="search" placeholder="Search" autocomplete="off" />
+              </label>
+
+              <div class="field-control select-field" data-select="rule-status">
+                <span class="field-label">Status</span>
+                <button class="select-trigger placeholder" type="button" id="statusFilter" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="select-value">All</span>
+                  <span class="select-arrow">⌄</span>
+                </button>
+                <div class="select-popover" role="listbox" aria-label="Status options">
+                  <button class="select-option selected" type="button" data-select-option data-select-name="rule-status" data-value="">All</button>
+                  <button class="select-option" type="button" data-select-option data-select-name="rule-status" data-value="Enabled">Enabled</button>
+                  <button class="select-option" type="button" data-select-option data-select-name="rule-status" data-value="Disabled">Disabled</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="list-header">
+              <p class="count-line"><span id="totalCount">0</span> Items in Total</p>
+              <div class="toolbar-actions">
+                <button class="button primary" type="button" id="createBtn"><span>Create QA Task</span></button>
+              </div>
+            </div>
+
+            <div class="table-card" id="tableShell">
+              <table id="dataTable" aria-label="QA Task data">
+                <thead id="tableHead"></thead>
+                <tbody id="tableRows"></tbody>
+              </table>
+              <div class="empty" id="emptyState">
+                <strong id="emptyTitle">No QA tasks found</strong>
+                <span id="emptyHint">Adjust Task Name or filters to broaden the result.</span>
+              </div>
+              <div class="loading" id="loading"></div>
+            </div>
+
+            <div class="pagination" aria-label="Pagination">
+              <div class="pagination-basic" aria-label="Page navigation">
+                <button class="page-btn" type="button" id="prevPage" aria-label="Previous page">‹</button>
+                <div class="page-numbers" id="pageNumbers"></div>
+                <button class="page-btn" type="button" id="nextPage" aria-label="Next page">›</button>
+              </div>
+              <div class="page-size-select select-field select-anchor-up" data-select="page-size">
+                <button class="select-trigger page-size-trigger" type="button" id="pageSize" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="select-value">10 / page</span>
+                  <span class="select-arrow">⌄</span>
+                </button>
+                <div class="select-popover" role="listbox" aria-label="Rows per page options">
+                  <button class="select-option" type="button" data-select-option data-select-name="page-size" data-value="8">8 / page</button>
+                  <button class="select-option selected" type="button" data-select-option data-select-name="page-size" data-value="10">10 / page</button>
+                  <button class="select-option" type="button" data-select-option data-select-name="page-size" data-value="12">12 / page</button>
+                </div>
+              </div>
+            </div>
+            </div>
+
+            <div class="rule-edit-view" id="ruleEditView" hidden>
+              <div class="rule-edit-breadcrumb">
+                <button class="rule-edit-breadcrumb-button" type="button" id="ruleEditBack">QA Task Management</button>
+                <span>/</span>
+                <strong id="ruleEditBreadcrumb">Edit Auto QA Rule</strong>
+              </div>
+
+              <div class="rule-edit-grid">
+                <div class="rule-edit-left">
+                  <div class="rule-edit-main">
+                    <section class="rule-edit-section" id="ruleEditGeneral">
+                      <h2 class="rule-edit-title">General Info</h2>
+                      <div class="rule-edit-row">
+                        <div class="rule-edit-label"><span class="rule-edit-required">*</span>Rule Name</div>
+                        <div class="rule-edit-count-input">
+                          <input class="rule-edit-input" id="ruleEditName" placeholder="Input" maxlength="100" />
+                          <span class="rule-edit-counter" id="ruleEditNameCounter">0 / 100</span>
+                        </div>
+                      </div>
+                      <div class="rule-edit-row">
+                        <div class="rule-edit-label"><span class="rule-edit-required">*</span>Status</div>
+                        <div class="rule-edit-radio-line">
+                          <label class="rule-edit-radio"><input type="radio" name="ruleEditStatus" value="Enabled" /> Enable</label>
+                          <label class="rule-edit-radio"><input type="radio" name="ruleEditStatus" value="Disabled" /> Disabled</label>
+                        </div>
+                      </div>
+                    </section>
+
+                  <section class="rule-edit-section" id="ruleEditCriteria">
+                    <h2 class="rule-edit-title">Selection Criteria</h2>
+                    <div class="rule-edit-subtitle">Default Criteria</div>
+                    <div class="rule-edit-row top">
+                      <div class="rule-edit-label"><span class="rule-edit-required">*</span>Condition</div>
+                      <div>
+                        <div class="rule-edit-condition-builder readonly">
+                          <div class="rule-edit-condition-head">
+                            <span>Field</span>
+                            <span>Operator</span>
+                            <span>Value</span>
+                          </div>
+                          <div class="rule-edit-condition-list">
+                            <div class="rule-edit-condition-line">
+                              <span class="rule-edit-condition-index">1</span>
+                              <div class="rule-edit-condition-control"><span>Contact channel</span><span class="rule-edit-caret">⌄</span></div>
+                              <div class="rule-edit-condition-control"><span>In</span><span class="rule-edit-caret">⌄</span></div>
+                              <div class="rule-edit-condition-control"><span>Chat</span></div>
+                            </div>
+                            <div class="rule-edit-condition-line">
+                              <span class="rule-edit-condition-index">2</span>
+                              <div class="rule-edit-condition-control"><span>Contact channel</span><span class="rule-edit-caret">⌄</span></div>
+                              <div class="rule-edit-condition-control"><span>Not in</span><span class="rule-edit-caret">⌄</span></div>
+                              <div class="rule-edit-condition-control"><span>Call, Internet Call</span></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="rule-edit-row">
+                      <div class="rule-edit-label"><span class="rule-edit-required">*</span>Condition Logic</div>
+                      <div class="rule-edit-radio-line">
+                        <label class="rule-edit-radio"><input type="radio" name="ruleEditDefaultLogic" checked disabled /> Satisfy All</label>
+                      </div>
+                    </div>
+
+                    <div class="rule-edit-subtitle additional">Additional Criteria</div>
+                    <div class="rule-edit-row top">
+                      <div class="rule-edit-label">Condition</div>
+                      <div>
+                        <div class="rule-edit-condition-builder">
+                          <div class="rule-edit-condition-head">
+                            <span>Field</span>
+                            <span>Operator</span>
+                            <span>Value</span>
+                          </div>
+                          <div class="rule-edit-condition-list" id="ruleEditConditionList">
+                            <div class="rule-edit-condition-line editable">
+                              <span class="rule-edit-condition-index">1</span>
+                              <div class="rule-edit-condition-control rule-edit-select-wrap" data-rule-edit-select-kind="field" data-value="Case CSAT">
+                                <button class="rule-edit-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                                  <span class="rule-edit-select-value">Case CSAT</span><span class="rule-edit-caret">⌄</span>
+                                </button>
+                                <div class="rule-edit-select-menu" role="listbox">
+                                  <button class="rule-edit-select-option" type="button" role="option" data-value="Case CSAT" aria-selected="true">Case CSAT</button>
+                                  <button class="rule-edit-select-option" type="button" role="option" data-value="Bad CSAT reason">Bad CSAT reason</button>
+                                  <button class="rule-edit-select-option" type="button" role="option" data-value="Contact channel">Contact channel</button>
+                                  <button class="rule-edit-select-option" type="button" role="option" data-value="Case age">Case age</button>
+                                  <button class="rule-edit-select-option" type="button" role="option" data-value="User Creation Date">User Creation Date</button>
+                                </div>
+                              </div>
+                              <div class="rule-edit-condition-control rule-edit-select-wrap" data-rule-edit-select-kind="operator" data-value="In">
+                                <button class="rule-edit-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                                  <span class="rule-edit-select-value">In</span><span class="rule-edit-caret">⌄</span>
+                                </button>
+                                <div class="rule-edit-select-menu" role="listbox">
+                                  <button class="rule-edit-select-option" type="button" role="option" data-value="In" aria-selected="true">In</button>
+                                  <button class="rule-edit-select-option" type="button" role="option" data-value="Not in">Not in</button>
+                                  <button class="rule-edit-select-option" type="button" role="option" data-value="=">=</button>
+                                  <button class="rule-edit-select-option" type="button" role="option" data-value="≤">≤</button>
+                                  <button class="rule-edit-select-option" type="button" role="option" data-value="≥">≥</button>
+                                </div>
+                              </div>
+                              <div class="rule-edit-condition-control rule-edit-input-wrap">
+                                <input class="rule-edit-condition-input" aria-label="Value" value="Bad" placeholder="Input value" />
+                              </div>
+                              <button class="rule-edit-delete" type="button" aria-label="Delete condition">×</button>
+                            </div>
+                          </div>
+                          <button class="rule-edit-add" id="ruleEditAddCondition" type="button"><span>＋</span>Add Condition</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="rule-edit-row radio-align-top">
+                      <div class="rule-edit-label">Condition Logic</div>
+                      <div class="rule-edit-logic-stack rule-edit-stacked-control">
+                        <div class="rule-edit-radio-line">
+                          <label class="rule-edit-radio"><input type="radio" name="ruleEditAdditionalLogic" value="all" checked /> Satisfy All</label>
+                          <label class="rule-edit-radio"><input type="radio" name="ruleEditAdditionalLogic" value="any" /> Satisfy Any</label>
+                          <label class="rule-edit-radio"><input type="radio" name="ruleEditAdditionalLogic" value="custom" /> Customize Logic</label>
+                        </div>
+                        <div class="rule-edit-custom-logic hidden" id="ruleEditCustomLogicPanel">
+                          <input class="rule-edit-logic-input" id="ruleEditLogicInput" aria-label="Condition logic expression" placeholder="Input condition logic   eg. 1 AND (2 OR 3)" />
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="rule-edit-section" id="ruleEditAgent">
+                    <h2 class="rule-edit-title">Responsible Agent</h2>
+                    <div class="rule-edit-row">
+                      <div class="rule-edit-label"><span class="rule-edit-required">*</span>Sampling From</div>
+                      <div class="rule-edit-radio-line">
+                        <label class="rule-edit-radio"><input type="radio" name="ruleEditSamplingFrom" /> Contact Owner <span class="rule-edit-hint">?</span></label>
+                        <label class="rule-edit-radio"><input type="radio" name="ruleEditSamplingFrom" /> Case Owner</label>
+                        <label class="rule-edit-radio"><input type="radio" name="ruleEditSamplingFrom" checked /> Chat Owner</label>
+                      </div>
+                    </div>
+                    <div class="rule-edit-row top">
+                      <div class="rule-edit-label"><span class="rule-edit-required">*</span>Responsible Agent</div>
+                      <div>
+                        <div class="rule-edit-info-note">
+                          Auto QA attributes are in A/B testing. The agent list is currently maintained by the dev team and will be open to all users after testing.
+                        </div>
+                        <div class="rule-edit-agent-card">
+                          <div class="rule-edit-agent-head">
+                            <span>Responsible Agent <span class="rule-edit-muted">(0 Agent Type, 3 Agents)</span></span>
+                            <div class="rule-edit-actions">
+                              <button class="button disabled" type="button" disabled><span>Mass Delete</span></button>
+                              <button class="button disabled" type="button" disabled><span>Add Agent</span></button>
+                              <button class="button disabled" type="button" disabled><span>Add Agent Type</span></button>
+                            </div>
+                          </div>
+                          <table class="rule-edit-data-table">
+                            <thead>
+                              <tr>
+                                <th style="width: 45%">□⌄ AgentType</th>
+                                <th>Agent Quantity</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td class="rule-edit-empty-cell" colspan="2">No data</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                          <table class="rule-edit-data-table">
+                            <thead>
+                              <tr>
+                                <th style="width: 20%">□⌄ Agent</th>
+                                <th style="width: 28%">Agent Email</th>
+                                <th style="width: 28%">Agent Type</th>
+                                <th>Company</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td><span class="rule-edit-agent-name"><input type="checkbox" disabled /> amy.chen</span></td>
+                                <td>amy.chen@shopee.com</td>
+                                <td>QA Agent</td>
+                                <td>Shopee SG</td>
+                              </tr>
+                              <tr>
+                                <td><span class="rule-edit-agent-name"><input type="checkbox" disabled /> ben.lim</span></td>
+                                <td>ben.lim@shopee.com</td>
+                                <td>QA Agent</td>
+                                <td>Shopee SG</td>
+                              </tr>
+                              <tr>
+                                <td><span class="rule-edit-agent-name"><input type="checkbox" disabled /> clara.tan</span></td>
+                                <td>clara.tan@shopee.com</td>
+                                <td>QA Agent</td>
+                                <td>Shopee SG</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="rule-edit-section" id="ruleEditSampling">
+                    <h2 class="rule-edit-title">Sampling Rule</h2>
+                    <div class="rule-edit-row radio-align-top">
+                      <div class="rule-edit-label"><span class="rule-edit-required">*</span>Sampling Target</div>
+                      <div class="rule-edit-stacked-control">
+                        <div class="rule-edit-radio-line">
+                          <label class="rule-edit-radio"><input type="radio" name="ruleEditTarget" checked disabled /> Per Agent</label>
+                        </div>
+                        <div class="rule-edit-number-field">
+                          <input id="ruleEditSamplingValue" value="30" readonly disabled />
+                          <span class="rule-edit-suffix">% case per agent</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="rule-edit-row">
+                      <div class="rule-edit-label"><span class="rule-edit-required">*</span>Case Prioritization</div>
+                      <div class="rule-edit-radio-line">
+                        <label class="rule-edit-radio"><input type="radio" name="ruleEditPriority" checked disabled /> Randomly</label>
+                      </div>
+                    </div>
+                  </section>
+
+                  </div>
+
+                  <div class="rule-edit-footer">
+                    <button class="button" type="button" id="ruleEditCancel"><span>Cancel</span></button>
+                    <button class="button primary" type="button" id="ruleEditConfirm"><span>Confirm</span></button>
+                  </div>
+                </div>
+
+                <nav class="rule-edit-anchor" aria-label="Edit page sections">
+                  <a class="active" href="#ruleEditGeneral">General Info</a>
+                  <a href="#ruleEditCriteria">Selection Criteria</a>
+                  <a href="#ruleEditAgent">Responsible Agent</a>
+                  <a href="#ruleEditSampling">Sampling Rule</a>
+                </nav>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="drawer-mask" id="drawerMask" aria-hidden="true">
+      <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+        <div class="drawer-head">
+          <h2 id="drawerTitle">Edit Auto QA Rule</h2>
+          <button class="close-btn" type="button" id="closeDrawer" aria-label="Close drawer">×</button>
+        </div>
+        <form id="ruleForm">
+          <div class="drawer-body">
+            <input id="ruleId" type="hidden" />
+            <input id="formMode" type="hidden" />
+
+            <div class="form-field">
+              <label for="formRuleName">Rule Name</label>
+              <input id="formRuleName" class="control" required maxlength="100" />
+              <div class="form-hint">Copy defaults to the original rule name plus the Copy suffix.</div>
+            </div>
+
+            <div class="form-field">
+              <label for="formStatus">Status</label>
+              <select id="formStatus" class="control">
+                <option value="Enabled">Enabled</option>
+                <option value="Disabled">Disabled</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="formSampling">Sampling Target</label>
+              <input id="formSampling" class="control" required maxlength="80" />
+              <div class="form-hint">Example: Sampling 10 Cases per Agent.</div>
+            </div>
+
+            <div class="form-field">
+              <label for="formNotes">Description</label>
+              <textarea id="formNotes" class="control" placeholder="Optional notes for the rule owner"></textarea>
+            </div>
+          </div>
+
+          <div class="drawer-foot">
+            <button class="button" type="button" id="cancelDrawer"><span>Cancel</span></button>
+            <button class="button primary" type="submit"><span>Save</span></button>
+          </div>
+        </form>
+      </aside>
+    </div>
+
+    <div class="dialog-mask" id="confirmMask" aria-hidden="true">
+      <section class="dialog confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="dialog-head">
+          <h2 id="confirmTitle">Confirm Status Change</h2>
+          <button class="close-btn" type="button" id="closeConfirm" aria-label="Close confirmation">×</button>
+        </div>
+        <div class="dialog-body" id="confirmBody"></div>
+        <div class="dialog-foot">
+          <button class="button" type="button" id="cancelConfirm"><span>Cancel</span></button>
+          <button class="button primary" type="button" id="confirmAction"><span>Confirm</span></button>
+        </div>
+      </section>
+    </div>
+
+    <div class="dialog-mask" id="detailMask" aria-hidden="true">
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <div class="dialog-head">
+          <h2 id="detailTitle">Rule Details</h2>
+          <button class="close-btn" type="button" id="closeDetail" aria-label="Close details">×</button>
+        </div>
+        <div class="dialog-body">
+          <dl class="detail-grid" id="detailGrid"></dl>
+        </div>
+        <div class="dialog-foot">
+          <button class="button primary" type="button" id="detailOk"><span>OK</span></button>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const nowUser = "agent_ops@shopee.com";
+      const rules = [
+        ["ID CS MP TL OB Handling", "Enabled", "Sampling 10 Cases per Agent", "amber.xu@shopee.com", "amber.xu@shopee.com", "2026 05 12 09:10 GMT+8", "2026 05 20 10:58 GMT+8"],
+        ["ID CS MP Premium Email Expansion #SR", "Enabled", "Sampling 8 Cases per Agent", "amber.xu@shopee.com", "lynn.tan@shopee.com", "2026 05 12 09:11 GMT+8", "2026 05 20 10:50 GMT+8"],
+        ["ID CS MP L1 Email Expansion #SR", "Enabled", "Sampling 5 Cases per Agent", "aisha.lim@shopee.com", "amber.xu@shopee.com", "2026 05 12 09:13 GMT+8", "2026 05 20 10:43 GMT+8"],
+        ["ID CS MP L1 Chat Buyer Expansion #SR_", "Enabled", "Sampling 10 Cases per Agent", "maria.ng@shopee.com", "lynn.tan@shopee.com", "2026 05 12 09:14 GMT+8", "2026 05 20 10:41 GMT+8"],
+        ["ID CS MP L1 Chat Buyer Expansion #SR Part 1", "Enabled", "Sampling 10 Cases per Agent", "maria.ng@shopee.com", "lynn.tan@shopee.com", "2026 05 12 09:15 GMT+8", "2026 05 20 10:35 GMT+8"],
+        ["ID CS MP L1 Chat Buyer Expansion #SR Part 2", "Enabled", "Sampling 10 Cases per Agent", "maria.ng@shopee.com", "lynn.tan@shopee.com", "2026 05 12 09:16 GMT+8", "2026 05 20 10:29 GMT+8"],
+        ["ID CS MP Susulan Buyer", "Enabled", "Sampling 7 Cases per Agent", "ryan.lee@shopee.com", "amber.xu@shopee.com", "2026 05 13 13:20 GMT+8", "2026 05 20 10:12 GMT+8"],
+        ["ID CS MP Susulan Seller", "Enabled", "Sampling 7 Cases per Agent", "ryan.lee@shopee.com", "amber.xu@shopee.com", "2026 05 13 13:24 GMT+8", "2026 05 20 09:46 GMT+8"],
+        ["ID CS MP Dispute SLA Monitoring", "Disabled", "Sampling 5 Cases per Agent", "nina.chan@shopee.com", "qa.admin@shopee.com", "2026 05 10 11:05 GMT+8", "2026 05 19 18:20 GMT+8"],
+        ["ID CS MP Buyer Abuse Review", "Enabled", "Sampling 6 Cases per Agent", "qa.admin@shopee.com", "nina.chan@shopee.com", "2026 05 09 10:00 GMT+8", "2026 05 19 17:31 GMT+8"],
+        ["ID CS MP Seller Chat Escalation", "Disabled", "Sampling 4 Cases per Agent", "lynn.tan@shopee.com", "qa.admin@shopee.com", "2026 05 08 16:41 GMT+8", "2026 05 19 15:18 GMT+8"],
+        ["ID CS MP Returns Flow Audit", "Enabled", "Sampling 9 Cases per Agent", "amber.xu@shopee.com", "aisha.lim@shopee.com", "2026 05 06 09:44 GMT+8", "2026 05 18 20:11 GMT+8"],
+        ["MY CS MP Email Handling", "Enabled", "Sampling 10 Cases per Agent", "kai.wong@shopee.com", "kai.wong@shopee.com", "2026 05 06 10:04 GMT+8", "2026 05 18 18:02 GMT+8"],
+        ["MY CS MP Live Chat Buyer", "Enabled", "Sampling 8 Cases per Agent", "kai.wong@shopee.com", "sara.ong@shopee.com", "2026 05 06 10:06 GMT+8", "2026 05 18 17:55 GMT+8"],
+        ["MY CS MP Live Chat Seller", "Disabled", "Sampling 8 Cases per Agent", "sara.ong@shopee.com", "qa.admin@shopee.com", "2026 05 06 10:07 GMT+8", "2026 05 18 17:40 GMT+8"],
+        ["TH CS MP Premium Buyer", "Enabled", "Sampling 10 Cases per Agent", "pong.s@shopee.com", "pong.s@shopee.com", "2026 05 04 13:12 GMT+8", "2026 05 17 22:09 GMT+8"],
+        ["TH CS MP Premium Seller", "Enabled", "Sampling 10 Cases per Agent", "pong.s@shopee.com", "qa.admin@shopee.com", "2026 05 04 13:15 GMT+8", "2026 05 17 21:58 GMT+8"],
+        ["VN CS MP Buyer Chat", "Enabled", "Sampling 7 Cases per Agent", "minh.ng@shopee.com", "minh.ng@shopee.com", "2026 05 03 12:20 GMT+8", "2026 05 17 18:30 GMT+8"],
+        ["VN CS MP Email Expansion", "Disabled", "Sampling 5 Cases per Agent", "linh.pham@shopee.com", "qa.admin@shopee.com", "2026 05 03 12:28 GMT+8", "2026 05 17 17:10 GMT+8"],
+        ["PH CS MP Buyer Escalation", "Enabled", "Sampling 6 Cases per Agent", "bea.santos@shopee.com", "bea.santos@shopee.com", "2026 05 02 08:45 GMT+8", "2026 05 16 19:52 GMT+8"],
+        ["PH CS MP Seller Email", "Enabled", "Sampling 6 Cases per Agent", "bea.santos@shopee.com", "qa.admin@shopee.com", "2026 05 02 08:49 GMT+8", "2026 05 16 19:01 GMT+8"],
+        ["SG CS MP Trust Safety Cases", "Disabled", "Sampling 3 Cases per Agent", "hannah.lim@shopee.com", "qa.admin@shopee.com", "2026 05 01 15:10 GMT+8", "2026 05 16 11:34 GMT+8"],
+        ["BR CS MP Buyer Support", "Enabled", "Sampling 8 Cases per Agent", "carlos.s@shopee.com", "carlos.s@shopee.com", "2026 04 29 10:11 GMT+8", "2026 05 15 17:28 GMT+8"],
+        ["BR CS MP Seller Support", "Enabled", "Sampling 8 Cases per Agent", "carlos.s@shopee.com", "qa.admin@shopee.com", "2026 04 29 10:14 GMT+8", "2026 05 15 17:12 GMT+8"]
+      ].slice(0, 1).map((item, index) => ({
+        id: index + 1,
+        name: item[0],
+        status: item[1],
+        sampling: item[2],
+        createdBy: item[3],
+        updatedBy: item[4],
+        createTime: item[5],
+        updateTime: item[6],
+        notes: "Auto QA sampling rule for active QA tasks."
+      }));
+
+      const tasks = [
+        ["Chat Channel QA", "Enabled", "Yes", "ChatL1 Agent QA", "In total: 1000", "Automatic", "Every Monday", "maulanna.safarudin@shopee.com"],
+        ["Chat Channel QA", "Disabled", "No", "ChatL3 Agent QA", "Per agents: 200", "Manual", "-", "maulanna.safarudin@shopee.com"],
+        ["Email Channel QA", "Enabled", "Yes", "EmailL1 Agent QA", "By agent performance", "Manual", "-", "amber.xu@shopee.com"],
+        ["Email Channel QA", "Enabled", "Yes", "EmailL2 Agent QA", "In total: 1000", "Automatic", "Every Monday", "lynn.tan@shopee.com"],
+        ["Buyer Escalation QA", "Disabled", "No", "ChatL3 Agent QA", "Per agents: 200", "Manual", "-", "nina.chan@shopee.com"],
+        ["Seller Escalation QA", "Enabled", "Yes", "ChatL1 Agent QA", "In total: 1000", "Automatic", "Every Monday", "maria.ng@shopee.com"],
+        ["Premium Email QA", "Enabled", "Yes", "EmailL1 Agent QA", "By agent performance", "Manual", "-", "aisha.lim@shopee.com"],
+        ["Return Flow QA", "Enabled", "Yes", "ChatL1 Agent QA", "In total: 1000", "Automatic", "Every Monday", "ryan.lee@shopee.com"],
+        ["Dispute SLA QA", "Enabled", "Yes", "ChatL1 Agent QA", "In total: 1000", "Automatic", "Every Monday", "qa.admin@shopee.com"],
+        ["Buyer Abuse QA", "Enabled", "Yes", "Trust Safety QA", "By agent performance", "Manual", "-", "qa.admin@shopee.com"],
+        ["Live Chat Buyer QA", "Enabled", "Yes", "ChatL1 Agent QA", "In total: 800", "Automatic", "Every Tuesday", "kai.wong@shopee.com"],
+        ["Live Chat Seller QA", "Disabled", "No", "ChatL3 Agent QA", "Per agents: 150", "Manual", "-", "sara.ong@shopee.com"],
+        ["Premium Buyer QA", "Enabled", "Yes", "ChatL1 Agent QA", "In total: 1000", "Automatic", "Every Wednesday", "pong.s@shopee.com"],
+        ["Premium Seller QA", "Enabled", "Yes", "ChatL1 Agent QA", "In total: 1000", "Automatic", "Every Wednesday", "pong.s@shopee.com"],
+        ["VN Buyer Chat QA", "Enabled", "Yes", "ChatL1 Agent QA", "By agent performance", "Manual", "-", "minh.ng@shopee.com"],
+        ["VN Email Expansion QA", "Disabled", "No", "EmailL2 Agent QA", "Per agents: 120", "Manual", "-", "linh.pham@shopee.com"],
+        ["PH Buyer Escalation QA", "Enabled", "Yes", "ChatL1 Agent QA", "In total: 600", "Automatic", "Every Friday", "bea.santos@shopee.com"],
+        ["PH Seller Email QA", "Enabled", "Yes", "EmailL1 Agent QA", "In total: 600", "Automatic", "Every Friday", "bea.santos@shopee.com"],
+        ["Trust Safety Case QA", "Disabled", "No", "Trust Safety QA", "Per agents: 80", "Manual", "-", "hannah.lim@shopee.com"],
+        ["BR Buyer Support QA", "Enabled", "Yes", "ChatL1 Agent QA", "In total: 800", "Automatic", "Every Monday", "carlos.s@shopee.com"],
+        ["BR Seller Support QA", "Enabled", "Yes", "ChatL1 Agent QA", "In total: 800", "Automatic", "Every Monday", "carlos.s@shopee.com"],
+        ["Regional SOP Audit QA", "Enabled", "Yes", "SOP QA Score Card", "By agent performance", "Manual", "-", "agent_ops@shopee.com"],
+        ["Refund Review QA", "Enabled", "Yes", "ChatL1 Agent QA", "In total: 500", "Automatic", "Every Thursday", "qa.admin@shopee.com"],
+        ["Agent Coaching QA", "Disabled", "No", "Coaching QA Score Card", "Per agents: 50", "Manual", "-", "agent_ops@shopee.com"]
+      ].map((item, index) => ({
+        id: index + 1,
+        name: item[0],
+        status: item[1],
+        countPerformance: item[2],
+        scoreCard: item[3],
+        sampling: item[4],
+        executeType: item[5],
+        executeTime: item[6],
+        updatedBy: item[7],
+        updateTime: "2026 05 20 10:58 GMT+8",
+        notes: "QA task configuration used by the case selection flow."
+      }));
+
+      const state = {
+        view: "tasks",
+        taskQuery: "",
+        taskExecute: "",
+        taskCount: "",
+        ruleQuery: "",
+        ruleStatus: "",
+        page: 1,
+        pageSize: 10,
+        editingRule: null,
+        pendingStatus: null
+      };
+
+      const el = {
+        page: document.querySelector(".page"),
+        listView: document.getElementById("listView"),
+        ruleEditView: document.getElementById("ruleEditView"),
+        ruleEditGrid: document.querySelector(".rule-edit-grid"),
+        ruleEditMain: document.querySelector(".rule-edit-main"),
+        ruleEditBack: document.getElementById("ruleEditBack"),
+        ruleEditBreadcrumb: document.getElementById("ruleEditBreadcrumb"),
+        ruleEditName: document.getElementById("ruleEditName"),
+        ruleEditNameCounter: document.getElementById("ruleEditNameCounter"),
+        ruleEditSamplingValue: document.getElementById("ruleEditSamplingValue"),
+        ruleEditConditionList: document.getElementById("ruleEditConditionList"),
+        ruleEditAddCondition: document.getElementById("ruleEditAddCondition"),
+        ruleEditCustomLogicPanel: document.getElementById("ruleEditCustomLogicPanel"),
+        ruleEditCancel: document.getElementById("ruleEditCancel"),
+        ruleEditConfirm: document.getElementById("ruleEditConfirm"),
+        ruleEditAnchors: document.querySelectorAll(".rule-edit-anchor a"),
+        ruleEditSections: document.querySelectorAll(".rule-edit-section"),
+        viewTabs: document.querySelectorAll("[data-view-tab]"),
+        taskFilters: document.getElementById("taskFilters"),
+        ruleFilters: document.getElementById("ruleFilters"),
+        dataTable: document.getElementById("dataTable"),
+        tableHead: document.getElementById("tableHead"),
+        rows: document.getElementById("tableRows"),
+        total: document.getElementById("totalCount"),
+        empty: document.getElementById("emptyState"),
+        emptyTitle: document.getElementById("emptyTitle"),
+        emptyHint: document.getElementById("emptyHint"),
+        loading: document.getElementById("loading"),
+        taskName: document.getElementById("taskName"),
+        taskExecuteFilter: document.getElementById("taskExecuteFilter"),
+        taskCountFilter: document.getElementById("taskCountFilter"),
+        ruleName: document.getElementById("ruleName"),
+        statusFilter: document.getElementById("statusFilter"),
+        create: document.getElementById("createBtn"),
+        pageSize: document.getElementById("pageSize"),
+        pageNumbers: document.getElementById("pageNumbers"),
+        prev: document.getElementById("prevPage"),
+        next: document.getElementById("nextPage"),
+        drawerMask: document.getElementById("drawerMask"),
+        drawerTitle: document.getElementById("drawerTitle"),
+        closeDrawer: document.getElementById("closeDrawer"),
+        cancelDrawer: document.getElementById("cancelDrawer"),
+        form: document.getElementById("ruleForm"),
+        ruleId: document.getElementById("ruleId"),
+        formMode: document.getElementById("formMode"),
+        formRuleName: document.getElementById("formRuleName"),
+        formStatus: document.getElementById("formStatus"),
+        formSampling: document.getElementById("formSampling"),
+        formNotes: document.getElementById("formNotes"),
+        confirmMask: document.getElementById("confirmMask"),
+        confirmTitle: document.getElementById("confirmTitle"),
+        confirmBody: document.getElementById("confirmBody"),
+        closeConfirm: document.getElementById("closeConfirm"),
+        cancelConfirm: document.getElementById("cancelConfirm"),
+        confirmAction: document.getElementById("confirmAction"),
+        detailMask: document.getElementById("detailMask"),
+        detailTitle: document.getElementById("detailTitle"),
+        detailGrid: document.getElementById("detailGrid"),
+        closeDetail: document.getElementById("closeDetail"),
+        detailOk: document.getElementById("detailOk"),
+        toast: document.getElementById("toast")
+      };
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function currentTime() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()} ${pad(d.getMonth() + 1)} ${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())} GMT+8`;
+      }
+
+      function displayStatus(status) {
+        return status === "Enabled" ? "Enable" : "Disable";
+      }
+
+      const tableConfig = {
+        tasks: {
+          minWidth: "1780px",
+          emptyTitle: "No QA tasks found",
+          emptyHint: "Adjust Task Name, Execution Type, or Count in Performance to broaden the result.",
+          columns: [
+            ["Task", 200],
+            ["Task Status", 120],
+            ["Count in Performance", 180],
+            ["QA Score Card", 180],
+            ["Sampling Target", 180],
+            ["Execute Type", 180],
+            ["Execute Time", 180],
+            ["Updated by", 200],
+            ["Operation", 180, "operation"]
+          ]
+        },
+        rules: {
+          minWidth: "1420px",
+          emptyTitle: "No Auto QA rules found",
+          emptyHint: "Adjust Rule Name or Status to broaden the result.",
+          columns: [
+            ["Rule Name", 220],
+            ["Status", 120],
+            ["Sampling Target", 200],
+            ["Created By", 210],
+            ["Updated By", 210],
+            ["Create Time", 200],
+            ["Update Time", 200],
+            ["Operation", 180, "operation"]
+          ]
+        }
+      };
+
+      function getFiltered() {
+        if (state.view === "tasks") {
+          const query = state.taskQuery.trim().toLowerCase();
+          return tasks
+            .filter((task) => !query || task.name.toLowerCase().includes(query))
+            .filter((task) => !state.taskExecute || task.executeType === state.taskExecute)
+            .filter((task) => !state.taskCount || task.countPerformance === state.taskCount)
+            .sort((a, b) => b.updateTime.localeCompare(a.updateTime));
+        }
+
+        const query = state.ruleQuery.trim().toLowerCase();
+        return rules
+          .filter((rule) => !query || rule.name.toLowerCase().includes(query))
+          .filter((rule) => !state.ruleStatus || rule.status === state.ruleStatus)
+          .sort((a, b) => b.updateTime.localeCompare(a.updateTime));
+      }
+
+      function render() {
+        const filtered = getFiltered();
+        const config = tableConfig[state.view];
+        const totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+        if (state.page > totalPages) state.page = totalPages;
+
+        const start = (state.page - 1) * state.pageSize;
+        const pageItems = filtered.slice(start, start + state.pageSize);
+
+        el.viewTabs.forEach((tab) => {
+          const active = tab.dataset.viewTab === state.view;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-selected", String(active));
+        });
+        el.taskFilters.hidden = state.view !== "tasks";
+        el.ruleFilters.hidden = state.view !== "rules";
+        el.create.querySelector("span").textContent = state.view === "tasks" ? "Create Manual QA Task" : "Create Auto QA Task";
+        el.create.classList.toggle("disabled", state.view === "rules");
+        el.create.setAttribute("aria-disabled", state.view === "rules" ? "true" : "false");
+        el.dataTable.setAttribute("aria-label", state.view === "tasks" ? "QA tasks" : "Auto QA rules");
+        el.dataTable.style.minWidth = config.minWidth;
+        el.tableHead.innerHTML = `<tr>${config.columns.map(([label, width, className]) => {
+          const classAttr = className ? ` class="${className}"` : "";
+          const widthAttr = className ? "" : ` style="width: ${width}px"`;
+          return `<th${classAttr}${widthAttr}>${label}</th>`;
+        }).join("")}</tr>`;
+        el.emptyTitle.textContent = config.emptyTitle;
+        el.emptyHint.textContent = config.emptyHint;
+        el.total.textContent = filtered.length;
+        el.prev.disabled = state.page === 1;
+        el.next.disabled = state.page === totalPages;
+        el.pageNumbers.innerHTML = Array.from({ length: totalPages }, (_, index) => {
+          const page = index + 1;
+          const active = page === state.page ? " active" : "";
+          return `<button class="page-number${active}" type="button" data-page-number="${page}" aria-current="${active ? "page" : "false"}">${page}</button>`;
+        }).join("");
+
+        el.rows.innerHTML = pageItems.map((item) => state.view === "tasks" ? taskRowTemplate(item) : ruleRowTemplate(item)).join("");
+        el.empty.style.display = filtered.length ? "none" : "flex";
+        el.dataTable.style.display = filtered.length ? "table" : "none";
+      }
+
+      function taskRowTemplate(task) {
+        const statusClass = task.status === "Enabled" ? "" : " off";
+        const secondaryAction = task.status === "Disabled" ? "Enable" : task.executeType === "Manual" ? "Execute" : "Disable";
+        const secondaryActionType = secondaryAction === "Execute" ? "execute" : "status";
+        return `
+          <tr data-id="${task.id}">
+            <td><span class="cell-wrap">${escapeHtml(task.name)}</span></td>
+            <td><span class="status"><span class="dot${statusClass}"></span>${displayStatus(task.status)}</span></td>
+            <td><span class="cell-wrap">${escapeHtml(task.countPerformance)}</span></td>
+            <td><span class="cell-wrap">${escapeHtml(task.scoreCard)}</span></td>
+            <td><span class="cell-wrap">${escapeHtml(task.sampling)}</span></td>
+            <td><span class="cell-wrap">${escapeHtml(task.executeType)}</span></td>
+            <td><span class="cell-wrap">${escapeHtml(task.executeTime)}</span></td>
+            <td><span class="cell-wrap">${escapeHtml(task.updatedBy)}</span></td>
+            <td class="operation">
+              <div class="ops">
+                <button class="link-btn" type="button" data-action="edit" data-type="tasks" data-id="${task.id}">Edit</button>
+                <span class="divider"></span>
+                <button class="link-btn" type="button" data-action="${secondaryActionType}" data-type="tasks" data-id="${task.id}">${secondaryAction}</button>
+                <span class="divider"></span>
+                <span class="more-wrap">
+                  <button class="link-btn" type="button" data-action="more" data-type="tasks" data-id="${task.id}" aria-expanded="false">More</button>
+                  <span class="more-menu" data-menu="tasks-${task.id}">
+                    <button class="menu-item" type="button" data-action="details" data-type="tasks" data-id="${task.id}">View details</button>
+                    <button class="menu-item" type="button" data-action="history" data-type="tasks" data-id="${task.id}">Execution history</button>
+                  </span>
+                </span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+
+      function ruleRowTemplate(rule) {
+        const statusAction = rule.status === "Enabled" ? "Disable" : "Enable";
+        const statusClass = rule.status === "Enabled" ? "" : " off";
+        return `
+          <tr data-id="${rule.id}">
+            <td><span class="cell-wrap">${escapeHtml(rule.name)}</span></td>
+            <td><span class="status"><span class="dot${statusClass}"></span>${displayStatus(rule.status)}</span></td>
+            <td><span class="cell-wrap">${escapeHtml(rule.sampling)}</span></td>
+            <td><span class="cell-wrap">${escapeHtml(rule.createdBy)}</span></td>
+            <td><span class="cell-wrap">${escapeHtml(rule.updatedBy)}</span></td>
+            <td><span class="cell-wrap">${escapeHtml(rule.createTime)}</span></td>
+            <td><span class="cell-wrap">${escapeHtml(rule.updateTime)}</span></td>
+            <td class="operation">
+              <div class="ops">
+                <button class="link-btn" type="button" data-action="edit" data-type="rules" data-id="${rule.id}">Edit</button>
+                <span class="divider"></span>
+                <button class="link-btn" type="button" data-action="status" data-type="rules" data-id="${rule.id}">${statusAction}</button>
+                <span class="divider"></span>
+                <span class="more-wrap">
+                  <button class="link-btn" type="button" data-action="more" data-type="rules" data-id="${rule.id}" aria-expanded="false">More</button>
+                  <span class="more-menu" data-menu="rules-${rule.id}">
+                    <button class="menu-item" type="button" data-action="copy" data-type="rules" data-id="${rule.id}">Copy rule</button>
+                    <button class="menu-item" type="button" data-action="details" data-type="rules" data-id="${rule.id}">View details</button>
+                    <button class="menu-item" type="button" data-action="history" data-type="rules" data-id="${rule.id}">Execution history</button>
+                  </span>
+                </span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+
+      function findRule(id) {
+        return rules.find((rule) => rule.id === Number(id));
+      }
+
+      function findTask(id) {
+        return tasks.find((task) => task.id === Number(id));
+      }
+
+      function findEntity(type, id) {
+        return type === "tasks" ? findTask(id) : findRule(id);
+      }
+
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.add("show");
+        window.clearTimeout(showToast.timer);
+        showToast.timer = window.setTimeout(() => el.toast.classList.remove("show"), 2600);
+      }
+
+      const ruleEditFieldOptions = ["Case CSAT", "Bad CSAT reason", "Contact channel", "Case age", "User Creation Date"];
+      const ruleEditOperatorOptions = ["In", "Not in", "=", "≤", "≥"];
+      const ruleEditConditionLimit = 20;
+
+      function syncRuleEditNameCounter() {
+        const max = el.ruleEditName.getAttribute("maxlength") || 100;
+        el.ruleEditNameCounter.textContent = `${el.ruleEditName.value.length} / ${max}`;
+      }
+
+      function ruleEditDropdownMarkup(kind, options, value) {
+        const optionHtml = options.map((option) => {
+          const selected = option === value ? ' aria-selected="true"' : "";
+          return `<button class="rule-edit-select-option" type="button" role="option" data-value="${escapeHtml(option)}"${selected}>${escapeHtml(option)}</button>`;
+        }).join("");
+
+        return `
+          <div class="rule-edit-condition-control rule-edit-select-wrap" data-rule-edit-select-kind="${kind}" data-value="${escapeHtml(value)}">
+            <button class="rule-edit-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="rule-edit-select-value">${escapeHtml(value)}</span><span class="rule-edit-caret">⌄</span>
+            </button>
+            <div class="rule-edit-select-menu" role="listbox">${optionHtml}</div>
+          </div>
+        `;
+      }
+
+      function createRuleEditConditionRow(index) {
+        const row = document.createElement("div");
+        row.className = "rule-edit-condition-line editable";
+        row.innerHTML = `
+          <span class="rule-edit-condition-index">${index}</span>
+          ${ruleEditDropdownMarkup("field", ruleEditFieldOptions, "Case CSAT")}
+          ${ruleEditDropdownMarkup("operator", ruleEditOperatorOptions, "In")}
+          <div class="rule-edit-condition-control rule-edit-input-wrap">
+            <input class="rule-edit-condition-input" aria-label="Value" placeholder="Input value" />
+          </div>
+          <button class="rule-edit-delete" type="button" aria-label="Delete condition">×</button>
+        `;
+        return row;
+      }
+
+      function closeRuleEditDropdowns(except) {
+        document.querySelectorAll(".rule-edit-select-wrap.open").forEach((dropdown) => {
+          if (dropdown === except) return;
+          dropdown.classList.remove("open");
+          dropdown.querySelector(".rule-edit-select-trigger")?.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      function setRuleEditDropdownValue(dropdown, value) {
+        dropdown.dataset.value = value;
+        dropdown.querySelector(".rule-edit-select-value").textContent = value;
+        dropdown.querySelectorAll(".rule-edit-select-option").forEach((option) => {
+          option.setAttribute("aria-selected", option.dataset.value === value ? "true" : "false");
+        });
+      }
+
+      function syncRuleEditConditionRows() {
+        const rows = [...el.ruleEditConditionList.querySelectorAll(".rule-edit-condition-line")];
+        rows.forEach((row, index) => {
+          row.querySelector(".rule-edit-condition-index").textContent = index + 1;
+        });
+        el.ruleEditAddCondition.disabled = rows.length >= ruleEditConditionLimit;
+      }
+
+      function syncRuleEditConditionValueType(row) {
+        const field = row.querySelector('[data-rule-edit-select-kind="field"]');
+        const operator = row.querySelector('[data-rule-edit-select-kind="operator"]');
+        const valueInput = row.querySelector(".rule-edit-condition-input");
+        const isDateField = field.dataset.value.includes("Date");
+        valueInput.placeholder = isDateField ? "Select date" : "Input value";
+        valueInput.value = "";
+        if (isDateField) setRuleEditDropdownValue(operator, "≤");
+      }
+
+      function openRuleEditor(mode, rule) {
+        state.view = "rules";
+        state.editingRule = { mode, id: rule.id };
+        render();
+
+        el.ruleEditBreadcrumb.textContent = mode === "copy" ? "Copy Auto QA Rule" : "Edit Auto QA Rule";
+        el.ruleEditName.value = mode === "copy" ? `${rule.name}_Copy` : rule.name;
+        document.querySelectorAll('input[name="ruleEditStatus"]').forEach((input) => {
+          input.checked = input.value === rule.status;
+        });
+        const samplingValue = String(rule.sampling).match(/\d+/)?.[0] || "30";
+        el.ruleEditSamplingValue.value = samplingValue;
+        syncRuleEditNameCounter();
+        syncRuleEditConditionRows();
+
+        el.page.classList.add("rule-edit-mode");
+        el.listView.hidden = true;
+        el.ruleEditView.hidden = false;
+        el.page.scrollTo({ top: 0, behavior: "auto" });
+        el.ruleEditMain.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      function closeRuleEditor() {
+        state.editingRule = null;
+        closeRuleEditDropdowns();
+        el.ruleEditView.hidden = true;
+        el.listView.hidden = false;
+        el.page.classList.remove("rule-edit-mode");
+        el.page.scrollTo({ top: 0, behavior: "auto" });
+        render();
+      }
+
+      function saveRuleEditor() {
+        if (!state.editingRule) return;
+        const source = findRule(state.editingRule.id);
+        if (!source) return;
+
+        const name = el.ruleEditName.value.trim();
+        const status = document.querySelector('input[name="ruleEditStatus"]:checked')?.value || "Enabled";
+        if (!name) {
+          showToast("Rule Name is required.");
+          return;
+        }
+
+        if (state.editingRule.mode === "copy") {
+          const nextId = Math.max(...rules.map((rule) => rule.id)) + 1;
+          rules.unshift({
+            ...source,
+            id: nextId,
+            name,
+            status,
+            createdBy: nowUser,
+            updatedBy: nowUser,
+            createTime: currentTime(),
+            updateTime: currentTime()
+          });
+          showToast("Rule copied and added to the list.");
+        } else {
+          Object.assign(source, {
+            name,
+            status,
+            updatedBy: nowUser,
+            updateTime: currentTime()
+          });
+          showToast("Auto QA rule updated.");
+        }
+
+        state.page = 1;
+        closeRuleEditor();
+      }
+
+      function syncRuleEditAnchor() {
+        if (el.ruleEditView.hidden) return;
+        let activeIndex = 0;
+        const scrollerTop = el.ruleEditMain.getBoundingClientRect().top;
+        el.ruleEditSections.forEach((section, index) => {
+          const top = section.getBoundingClientRect().top - scrollerTop;
+          if (top < 160) activeIndex = index;
+        });
+        el.ruleEditAnchors.forEach((anchor, index) => anchor.classList.toggle("active", index === activeIndex));
+      }
+
+      function openDrawer(mode, rule) {
+        el.form.reset();
+        el.formMode.value = mode;
+        el.ruleId.value = rule.id;
+        el.drawerTitle.textContent = mode === "copy" ? "Copy Auto QA Rule" : "Edit Auto QA Rule";
+        el.formRuleName.value = mode === "copy" ? `${rule.name}_Copy` : rule.name;
+        el.formStatus.value = rule.status;
+        el.formSampling.value = rule.sampling;
+        el.formNotes.value = rule.notes || "";
+        el.drawerMask.classList.add("open");
+        el.drawerMask.setAttribute("aria-hidden", "false");
+        el.formRuleName.focus();
+      }
+
+      function closeDrawer() {
+        el.drawerMask.classList.remove("open");
+        el.drawerMask.setAttribute("aria-hidden", "true");
+      }
+
+      function openConfirm(item, type) {
+        const next = item.status === "Enabled" ? "Disabled" : "Enabled";
+        const nextDisplay = displayStatus(next);
+        const currentDisplay = displayStatus(item.status);
+        const actionLabel = next === "Disabled" ? "Disable" : "Enable";
+        const entityLabel = type === "tasks" ? "QA Task" : "Auto QA Rule";
+        const nameLabel = type === "tasks" ? "Task Name" : "Rule Name";
+        const impactCopy = type === "tasks"
+          ? next === "Disabled"
+            ? "After disabling, this task will stop accepting manual execution and scheduled sampling until it is enabled again."
+            : "After enabling, this task can be used for QA case selection according to its execution configuration."
+          : next === "Disabled"
+            ? "After disabling, this rule will stop Auto QA sampling for related QA tasks until it is enabled again."
+            : "After enabling, this rule will be available for Auto QA sampling according to its configured sampling target.";
+        state.pendingStatus = { type, id: item.id, next };
+        el.confirmTitle.textContent = `${actionLabel} ${entityLabel}`;
+        el.confirmBody.innerHTML = `
+          <div class="confirm-summary">
+            <p>${nameLabel}: ${escapeHtml(item.name)}</p>
+            <p>Current Status: ${currentDisplay}</p>
+            <p>New Status: ${nextDisplay}</p>
+          </div>
+          <div class="confirm-copy">
+            <p>Are you sure you want to ${actionLabel.toLowerCase()} this ${entityLabel.toLowerCase()}?</p>
+            <p>${impactCopy}</p>
+          </div>
+        `;
+        el.confirmAction.querySelector("span").textContent = actionLabel;
+        el.confirmMask.classList.add("open");
+        el.confirmMask.setAttribute("aria-hidden", "false");
+      }
+
+      function closeConfirm() {
+        state.pendingStatus = null;
+        el.confirmMask.classList.remove("open");
+        el.confirmMask.setAttribute("aria-hidden", "true");
+      }
+
+      function openDetail(item, type) {
+        const rows = type === "tasks"
+          ? [
+            ["Task Name", item.name],
+            ["Task Status", displayStatus(item.status)],
+            ["Count in Performance", item.countPerformance],
+            ["QA Score Card", item.scoreCard],
+            ["Sampling Target", item.sampling],
+            ["Execute Type", item.executeType],
+            ["Execute Time", item.executeTime],
+            ["Updated By", item.updatedBy],
+            ["Description", item.notes || "-"]
+          ]
+          : [
+            ["Rule Name", item.name],
+            ["Status", displayStatus(item.status)],
+            ["Sampling Target", item.sampling],
+            ["Created By", item.createdBy],
+            ["Updated By", item.updatedBy],
+            ["Create Time", item.createTime],
+            ["Update Time", item.updateTime],
+            ["Description", item.notes || "-"]
+          ];
+        el.detailTitle.textContent = type === "tasks" ? "QA Task Details" : "Rule Details";
+        el.detailGrid.innerHTML = rows.map(([key, value]) => `<dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd>`).join("");
+        el.detailMask.classList.add("open");
+        el.detailMask.setAttribute("aria-hidden", "false");
+      }
+
+      function closeDetail() {
+        el.detailMask.classList.remove("open");
+        el.detailMask.setAttribute("aria-hidden", "true");
+      }
+
+      function closeMenus() {
+        document.querySelectorAll(".more-menu.open").forEach((menu) => menu.classList.remove("open"));
+        document.querySelectorAll('[data-action="more"]').forEach((button) => button.setAttribute("aria-expanded", "false"));
+      }
+
+      function closeSelects(except) {
+        document.querySelectorAll(".select-field.select-open").forEach((field) => {
+          if (field === except) return;
+          field.classList.remove("select-open");
+          field.querySelector(".select-trigger")?.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      function setCustomSelect(name, value) {
+        const field = document.querySelector(`[data-select="${name}"]`);
+        if (!field) return;
+
+        const trigger = field.querySelector(".select-trigger");
+        const valueLabel = field.querySelector(".select-value");
+        const options = Array.from(field.querySelectorAll("[data-select-option]"));
+        const selected = options.find((option) => option.dataset.value === String(value)) || options[0];
+
+        options.forEach((option) => option.classList.toggle("selected", option === selected));
+        valueLabel.textContent = selected.textContent.trim();
+        trigger.classList.toggle("placeholder", selected.dataset.value === "");
+        trigger.setAttribute("aria-expanded", "false");
+        field.classList.remove("select-open");
+
+        if (name === "task-execute") {
+          state.taskExecute = selected.dataset.value;
+          state.page = 1;
+          render();
+        }
+
+        if (name === "task-count") {
+          state.taskCount = selected.dataset.value;
+          state.page = 1;
+          render();
+        }
+
+        if (name === "rule-status") {
+          state.ruleStatus = selected.dataset.value;
+          state.page = 1;
+          render();
+        }
+
+        if (name === "page-size") {
+          state.pageSize = Number(selected.dataset.value);
+          state.page = 1;
+          render();
+        }
+      }
+
+      el.taskName.addEventListener("input", (event) => {
+        state.taskQuery = event.target.value;
+        state.page = 1;
+        render();
+      });
+
+      el.ruleName.addEventListener("input", (event) => {
+        state.ruleQuery = event.target.value;
+        state.page = 1;
+        render();
+      });
+
+      el.viewTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.view = tab.dataset.viewTab;
+          state.page = 1;
+          closeRuleEditor();
+          closeSelects();
+          closeMenus();
+          render();
+        });
+      });
+
+      el.ruleEditName.addEventListener("input", syncRuleEditNameCounter);
+
+      document.querySelectorAll('input[name="ruleEditAdditionalLogic"]').forEach((input) => {
+        input.addEventListener("change", () => {
+          el.ruleEditCustomLogicPanel.classList.toggle("hidden", input.value !== "custom");
+        });
+      });
+
+      el.ruleEditAddCondition.addEventListener("click", () => {
+        const count = el.ruleEditConditionList.querySelectorAll(".rule-edit-condition-line").length;
+        if (count >= ruleEditConditionLimit) return;
+        el.ruleEditConditionList.appendChild(createRuleEditConditionRow(count + 1));
+        syncRuleEditConditionRows();
+      });
+
+      el.ruleEditConditionList.addEventListener("click", (event) => {
+        const trigger = event.target.closest(".rule-edit-select-trigger");
+        if (trigger) {
+          const dropdown = trigger.closest(".rule-edit-select-wrap");
+          const shouldOpen = !dropdown.classList.contains("open");
+          closeRuleEditDropdowns(dropdown);
+          dropdown.classList.toggle("open", shouldOpen);
+          trigger.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+          event.stopPropagation();
+          return;
+        }
+
+        const option = event.target.closest(".rule-edit-select-option");
+        if (option) {
+          const dropdown = option.closest(".rule-edit-select-wrap");
+          setRuleEditDropdownValue(dropdown, option.dataset.value);
+          closeRuleEditDropdowns();
+          if (dropdown.dataset.ruleEditSelectKind === "field") syncRuleEditConditionValueType(dropdown.closest(".rule-edit-condition-line"));
+          event.stopPropagation();
+          return;
+        }
+
+        const deleteButton = event.target.closest(".rule-edit-delete");
+        if (!deleteButton) return;
+        deleteButton.closest(".rule-edit-condition-line").remove();
+        syncRuleEditConditionRows();
+      });
+
+      el.ruleEditAnchors.forEach((anchor) => {
+        anchor.addEventListener("click", (event) => {
+          event.preventDefault();
+          const section = document.querySelector(anchor.getAttribute("href"));
+          if (!section) return;
+          const gridTop = el.ruleEditMain.getBoundingClientRect().top;
+          const sectionTop = section.getBoundingClientRect().top;
+          el.ruleEditMain.scrollTo({
+            top: el.ruleEditMain.scrollTop + sectionTop - gridTop,
+            behavior: "smooth"
+          });
+        });
+      });
+
+      el.ruleEditMain.addEventListener("scroll", syncRuleEditAnchor, { passive: true });
+      el.ruleEditBack.addEventListener("click", closeRuleEditor);
+      el.ruleEditCancel.addEventListener("click", closeRuleEditor);
+      el.ruleEditConfirm.addEventListener("click", saveRuleEditor);
+
+      el.create.addEventListener("click", () => {
+        if (state.view === "tasks") {
+          showToast("Create QA Task flow would open from this page.");
+          return;
+        }
+        showToast("Manual rule creation is not open yet. Use Copy on an existing rule to create from its configuration.");
+      });
+
+      el.prev.addEventListener("click", () => {
+        state.page = Math.max(1, state.page - 1);
+        render();
+      });
+
+      el.next.addEventListener("click", () => {
+        const totalPages = Math.max(1, Math.ceil(getFiltered().length / state.pageSize));
+        state.page = Math.min(totalPages, state.page + 1);
+        render();
+      });
+
+      function handleAction(target) {
+        const action = target.dataset.action;
+        const type = target.dataset.type || state.view;
+        const item = findEntity(type, target.dataset.id);
+        if (!action || !item) return false;
+
+        if (action !== "more") closeMenus();
+
+        if (action === "edit") {
+          if (type === "rules") openRuleEditor("edit", item);
+          else showToast("Edit QA Task flow would open from this page.");
+        }
+        if (action === "copy") openRuleEditor("copy", item);
+        if (action === "status") openConfirm(item, type);
+        if (action === "execute") showToast(`${item.name} manual execution has been queued.`);
+        if (action === "details") openDetail(item, type);
+        if (action === "history") showToast("Execution history would open in the existing QA Task Management module.");
+        if (action === "more") {
+          const menu = document.querySelector(`[data-menu="${type}-${item.id}"]`);
+          const isOpen = menu.classList.contains("open");
+          closeMenus();
+          menu.classList.toggle("open", !isOpen);
+          target.setAttribute("aria-expanded", String(!isOpen));
+        }
+
+        return true;
+      }
+
+      document.addEventListener("click", (event) => {
+        const pageNumber = event.target.closest("[data-page-number]");
+        if (pageNumber) {
+          state.page = Number(pageNumber.dataset.pageNumber);
+          render();
+          return;
+        }
+
+        const selectOption = event.target.closest("[data-select-option]");
+        if (selectOption) {
+          setCustomSelect(selectOption.dataset.selectName, selectOption.dataset.value);
+          closeMenus();
+          return;
+        }
+
+        const selectTrigger = event.target.closest(".select-trigger");
+        if (selectTrigger) {
+          const field = selectTrigger.closest(".select-field");
+          const willOpen = !field.classList.contains("select-open");
+          closeSelects(field);
+          closeMenus();
+          field.classList.toggle("select-open", willOpen);
+          selectTrigger.setAttribute("aria-expanded", String(willOpen));
+          return;
+        }
+
+        const target = event.target.closest("button[data-action]");
+        if (target && handleAction(target)) return;
+        if (!event.target.closest(".more-wrap")) closeMenus();
+        if (!event.target.closest(".select-field")) closeSelects();
+        if (!event.target.closest(".rule-edit-select-wrap")) closeRuleEditDropdowns();
+      });
+
+      el.closeDrawer.addEventListener("click", closeDrawer);
+      el.cancelDrawer.addEventListener("click", closeDrawer);
+      el.drawerMask.addEventListener("click", (event) => {
+        if (event.target === el.drawerMask) closeDrawer();
+      });
+
+      el.form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const source = findRule(el.ruleId.value);
+        if (!source) return;
+
+        const payload = {
+          name: el.formRuleName.value.trim(),
+          status: el.formStatus.value,
+          sampling: el.formSampling.value.trim(),
+          notes: el.formNotes.value.trim()
+        };
+
+        if (!payload.name || !payload.sampling) {
+          showToast("Rule Name and Sampling Target are required.");
+          return;
+        }
+
+        if (el.formMode.value === "copy") {
+          const nextId = Math.max(...rules.map((rule) => rule.id)) + 1;
+          rules.unshift({
+            ...source,
+            ...payload,
+            id: nextId,
+            createdBy: nowUser,
+            updatedBy: nowUser,
+            createTime: currentTime(),
+            updateTime: currentTime()
+          });
+          state.page = 1;
+          showToast("Rule copied and added to the list.");
+        } else {
+          Object.assign(source, payload, {
+            updatedBy: nowUser,
+            updateTime: currentTime()
+          });
+          showToast("Rule configuration saved.");
+        }
+
+        closeDrawer();
+        render();
+      });
+
+      el.closeConfirm.addEventListener("click", closeConfirm);
+      el.cancelConfirm.addEventListener("click", closeConfirm);
+      el.confirmMask.addEventListener("click", (event) => {
+        if (event.target === el.confirmMask) closeConfirm();
+      });
+
+      el.confirmAction.addEventListener("click", () => {
+        if (!state.pendingStatus) return;
+        const item = findEntity(state.pendingStatus.type, state.pendingStatus.id);
+        if (!item) return;
+        item.status = state.pendingStatus.next;
+        item.updatedBy = nowUser;
+        item.updateTime = currentTime();
+        showToast(`${item.name} is now ${displayStatus(item.status)}.`);
+        closeConfirm();
+        render();
+      });
+
+      el.closeDetail.addEventListener("click", closeDetail);
+      el.detailOk.addEventListener("click", closeDetail);
+      el.detailMask.addEventListener("click", (event) => {
+        if (event.target === el.detailMask) closeDetail();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        closeSelects();
+        closeRuleEditDropdowns();
+        closeMenus();
+        closeDrawer();
+        closeConfirm();
+        closeDetail();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
